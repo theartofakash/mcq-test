@@ -1,169 +1,171 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
     <title>MCQ Test Generator</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
-<!-- WELCOME POP-UP -->
-
-<div id="welcome-modal" class="welcome-modal">
-
-    <div class="welcome-content">
-
-        <h2>Welcome to MCQ Generator!</h2>
-
-        <p class="welcome-creator">
-            Created by Akash
-        </p>
-
-        <hr>
-
-        <p>
-            Welcome! I created this platform to make
-            practising and preparing for examinations easier.
-        </p>
-
-        <h3>What can you do here?</h3>
-
-        <p>
-            Generate 50 multiple-choice questions on almost
-            any topic using AI. Choose your preferred
-            difficulty level and test your knowledge.
-        </p>
-
-        <h3>A quick note about the AI</h3>
-
-        <p>
-            The first time you use the AI question generator,
-            it may take approximately <strong> 4-5 minutes</strong>
-            to download and prepare the AI model and generate
-            your first set of 50 questions. Please be patient!
-        </p>
-
-        <p>
-            Once the model has loaded, subsequent generations
-            should be considerably faster.
-        </p>
-
-        <h3>Have suggestions or feedback?</h3>
-
-        <p>
-            I'd love to hear your thoughts! If you have
-            suggestions or encounter any issues, feel free
-            to contact me on Instagram.
-        </p>
-
-        <a
-            href="https://www.instagram.com/theartofakash/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="instagram-link"
-        >
-            @theartofakash
-        </a>
-
-        <p class="welcome-thanks">
-            Thank you for visiting. Happy learning!
-        </p>
-
-        <button id="welcome-close">
-            Continue to Website
-        </button>
-
-    </div>
-
-</div>
-
-<!-- END WELCOME POP-UP -->
-
 <body>
 
-    <div class="app-container">
+    <!-- WELCOME POPUP -->
+    <div id="welcome-modal" class="welcome-modal">
+        <div class="welcome-content">
 
-        <h1>MCQ Test Generator</h1>
+            <h2>Welcome to MCQ Test Generator!</h2>
 
-        <p class="subtitle">
-            Create and attempt your own examinations
-        </p>
+            <p>
+                Create multiple-choice tests using AI or import your
+                own questions.
+            </p>
+
+            <p>
+                AI-generated tests require an internet connection.
+                Questions are generated online using Gemini.
+                No local AI model download is required.
+            </p>
+
+            <p>
+                If you find a problem or have suggestions, contact:
+            </p>
+
+            <a
+                href="https://www.instagram.com/theartofakash/"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                @theartofakash
+            </a>
+
+            <button id="welcome-close" type="button">
+                Get Started
+            </button>
+
+        </div>
+    </div>
+
+
+    <!-- MAIN APPLICATION -->
+    <main class="app-container">
+
+        <header class="app-header">
+            <h1>MCQ Test Generator</h1>
+            <p>Create, practise and evaluate your knowledge.</p>
+        </header>
 
 
         <!-- AI QUESTION GENERATOR -->
+        <section class="import-container">
 
-<section class="import-container">
+            <h2>AI Test Generator</h2>
 
-    <h2>AI Question Generator</h2>
-
-    <p>Enter a topic and generate 50 MCQs automatically.</p>
-
-    <textarea
-        id="topic-input"
-        placeholder="Enter your topic or prompt here..."
-    ></textarea>
-
-    <h3>Select Difficulty</h3>
-
-    <div class="difficulty-options">
-
-        <label>
-            <input type="radio" name="difficulty" value="Medium" checked>
-            Medium
-        </label>
-
-        <label>
-            <input type="radio" name="difficulty" value="Hard">
-            Hard
-        </label>
-
-        <label>
-            <input type="radio" name="difficulty" value="Super Hard">
-            Super Hard
-        </label>
-
-    </div>
-
-    <button id="generate-button">
-        Generate 50 MCQs
-    </button>
-
-    <p id="generation-status" role="status"></p>
-
-</section>
-
-
-<!-- MANUAL QUESTION IMPORTER -->
-
-<section class="import-container">
-
-            <h2>Question Bank Importer</h2>
-
-            <p>
-                Paste your questions in the format shown below.
+            <p class="section-description">
+                Enter a topic and generate a 50-question MCQ test.
             </p>
 
-            <textarea
-                id="question-input"
-                placeholder="Q: Who painted Guernica?&#10;A: Salvador Dalí&#10;B: Pablo Picasso&#10;C: Henri Matisse&#10;D: Georges Braque&#10;Answer: B"
-            ></textarea>
+            <label for="topic-input">Enter your topic</label>
 
-            <button id="import-button">
-                Import Questions
+            <input
+                type="text"
+                id="topic-input"
+                placeholder="Example: Indian Modern Art"
+                autocomplete="off"
+            >
+
+            <h3 class="difficulty-heading">Select difficulty</h3>
+
+            <div class="difficulty-options">
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Medium"
+                        checked
+                    >
+                    Medium
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Hard"
+                    >
+                    Hard
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Super Hard"
+                    >
+                    Super Hard
+                </label>
+
+            </div>
+
+            <button id="generate-button" type="button">
+                Generate 50 Questions
             </button>
 
-            <p id="import-status" role="status"></p>
+            <p
+                id="generation-status"
+                class="status-message"
+                role="status"
+                aria-live="polite"
+            ></p>
 
         </section>
 
 
-        <!-- QUIZ SECTION -->
+        <!-- MANUAL QUESTION IMPORTER -->
+        <section class="import-container">
 
-        <section class="quiz-container" id="quiz-container">
+            <h2>Import Your Own Questions</h2>
 
-            <h2 id="test-title">MCQ Test</h2>
+            <p class="section-description">
+                Paste your questions using the format below.
+            </p>
+
+            <div class="format-example">
+                <p>Q: What is the capital of India?</p>
+                <p>A: Mumbai</p>
+                <p>B: New Delhi</p>
+                <p>C: Kolkata</p>
+                <p>D: Chennai</p>
+                <p>ANSWER: B</p>
+            </div>
+
+            <label for="question-input">Paste your questions</label>
+
+            <textarea
+                id="question-input"
+                rows="10"
+                placeholder="Q: Your question&#10;A: Option A&#10;B: Option B&#10;C: Option C&#10;D: Option D&#10;ANSWER: A"
+            ></textarea>
+
+            <button id="import-button" type="button">
+                Import Questions
+            </button>
+
+            <p
+                id="import-status"
+                class="status-message"
+                role="status"
+                aria-live="polite"
+            ></p>
+
+        </section>
+
+
+        <!-- QUIZ AREA -->
+        <section id="quiz-container" class="quiz-container">
+
+            <h2 id="test-title">Default MCQ Test</h2>
 
             <p id="question-number"></p>
 
@@ -171,74 +173,74 @@
 
             <div id="options"></div>
 
+            <div class="navigation-buttons">
 
-            <!-- NAVIGATION -->
-
-            <div class="navigation">
-
-                <button id="previous">
+                <button id="previous" type="button">
                     Previous
                 </button>
 
-                <button id="skip">
+                <button id="skip" type="button">
                     Skip
                 </button>
 
-                <button id="next">
+                <button id="next" type="button">
                     Next
                 </button>
 
             </div>
 
-
-            <button id="submit">
+            <button id="submit" class="submit-button" type="button">
                 Submit Test
             </button>
 
         </section>
 
 
-        <!-- RESULTS SECTION -->
-
+        <!-- RESULTS AREA -->
         <section id="result-container" class="hidden">
 
-            <h2>Test Completed!</h2>
+            <h2>Test Results</h2>
 
-            <h1 id="final-score"></h1>
+            <div class="score-box">
+                <p>Your Score</p>
+                <h1 id="final-score">0 / 0</h1>
+            </div>
 
-            <p id="correct-count"></p>
+            <div class="result-statistics">
+                <p id="correct-count"></p>
+                <p id="incorrect-count"></p>
+                <p id="unanswered-count"></p>
+            </div>
 
-            <p id="incorrect-count"></p>
-
-            <p id="unanswered-count"></p>
-
-            <hr>
-
-            <!-- WRONG ANSWER REVIEW -->
-
-            <h2 id="review-heading">
-                Review Incorrect Answers
-            </h2>
+            <h2 id="review-heading">Review Incorrect Answers</h2>
 
             <div id="answer-review"></div>
 
-
-            <!-- RESTART -->
-
-            <button id="restart">
+            <button id="restart" type="button">
                 Restart Test
             </button>
 
         </section>
 
-    </div>
 
+        <footer class="app-footer">
+            <p>MCQ Test Generator</p>
+            <p>
+                Created by
+                <a
+                    href="https://www.instagram.com/theartofakash/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    @theartofakash
+                </a>
+            </p>
+        </footer>
 
-    <!-- JAVASCRIPT -->
+    </main>
+
 
     <script src="script.js"></script>
 
 </body>
-
 </html>
-
