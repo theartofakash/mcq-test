@@ -68,7 +68,9 @@ function randomizeQuestions(questionBank) {
 // ======================================
 
 document.getElementById("generate-button")
-    .addEventListener("click", function() {
+    .addEventListener("click", async function() {
+
+        const button = this;
 
         const topic = document.getElementById("topic-input").value.trim();
 
@@ -96,12 +98,140 @@ document.getElementById("generate-button")
 
         const difficulty = difficultyInput.value;
 
-        status.textContent =
-            "Topic: " + topic +
-            " | Difficulty: " + difficulty +
-            " | AI service is not connected yet.";
+        if (button.disabled) return;
 
-        // AI BACKEND CONNECTION WILL BE ADDED HERE.
+        button.disabled = true;
+
+        status.textContent =
+            "Generating and verifying 20 questions. Please wait...";
+
+
+        try {
+
+            // CONNECT TO CLOUDFLARE WORKER
+
+            const response = await fetch(
+                "https://mcq-generator-api.alwaysakash-art.workers.dev",
+                {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+
+                        topic: topic,
+
+                        difficulty: difficulty
+
+                    })
+
+                }
+            );
+
+
+            // READ RESPONSE
+
+            const data = await response.json();
+
+
+            // CHECK FOR ERRORS
+
+            if (!response.ok || !data.success) {
+
+                throw new Error(
+                    data.error || "AI question generation failed."
+                );
+
+            }
+
+
+            // VALIDATE QUESTION COUNT
+
+            if (
+                !Array.isArray(data.questions) ||
+                data.questions.length !== 20
+            ) {
+
+                throw new Error(
+                    "The backend did not return exactly 20 questions."
+                );
+
+            }
+
+
+            // VALIDATE QUESTION FORMAT
+
+            const validQuestions = data.questions.every(function(q) {
+
+                return (
+                    typeof q.question === "string" &&
+                    q.question.trim() !== "" &&
+                    Array.isArray(q.options) &&
+                    q.options.length === 4 &&
+                    q.options.every(option =>
+                        typeof option === "string" &&
+                        option.trim() !== ""
+                    ) &&
+                    Number.isInteger(q.answer) &&
+                    q.answer >= 0 &&
+                    q.answer <= 3
+                );
+
+            });
+
+
+            if (!validQuestions) {
+
+                throw new Error(
+                    "The backend returned incorrectly formatted questions."
+                );
+
+            }
+
+
+            // RANDOMIZE QUESTIONS AND OPTIONS
+
+            questions = randomizeQuestions(data.questions);
+
+            currentQuestion = 0;
+
+            userAnswers = new Array(questions.length).fill(null);
+
+
+            // SHOW NEW QUIZ
+
+            document.getElementById("result-container")
+                .classList.add("hidden");
+
+            document.getElementById("quiz-container")
+                .classList.remove("hidden");
+
+            showQuestion();
+
+
+            status.textContent =
+                `Successfully generated 20 questions on "${topic}"!`;
+
+
+        }
+
+        catch (error) {
+
+            console.error("AI Generation Error:", error);
+
+            status.textContent =
+                "Generation failed: " + error.message;
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+        }
 
     });
 
