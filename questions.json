@@ -1,0 +1,402 @@
+[
+  {
+    "question": "Which element of art refers to the path of a moving point?",
+    "options": [
+      "Line",
+      "Texture",
+      "Value",
+      "Form"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which element describes the lightness or darkness of a colour?",
+    "options": [
+      "Shape",
+      "Value",
+      "Space",
+      "Texture"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What is a two-dimensional enclosed area called?",
+    "options": [
+      "Form",
+      "Volume",
+      "Shape",
+      "Tone"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which element of art refers to the surface quality of an artwork?",
+    "options": [
+      "Space",
+      "Texture",
+      "Line",
+      "Proportion"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which element creates the illusion of depth on a flat surface?",
+    "options": [
+      "Space",
+      "Pattern",
+      "Hue",
+      "Contour"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "In colour theory, what is hue?",
+    "options": [
+      "The brightness of a colour",
+      "The name or family of a colour",
+      "The dullness of a colour",
+      "The amount of white in a colour"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which set contains the traditional primary colours in subtractive painting theory?",
+    "options": [
+      "Red, yellow, blue",
+      "Red, green, blue",
+      "Orange, green, violet",
+      "Yellow, orange, red"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which pair consists of complementary colours in the traditional RYB colour wheel?",
+    "options": [
+      "Red and orange",
+      "Blue and green",
+      "Red and green",
+      "Yellow and orange"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "What is produced when a hue is mixed with white?",
+    "options": [
+      "A shade",
+      "A tint",
+      "A tone",
+      "A complement"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What is produced when a hue is mixed with black?",
+    "options": [
+      "A tint",
+      "A highlight",
+      "A shade",
+      "A primary colour"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which colour scheme uses colours next to one another on the colour wheel?",
+    "options": [
+      "Complementary",
+      "Triadic",
+      "Analogous",
+      "Split-complementary"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which principle of design refers to the distribution of visual weight?",
+    "options": [
+      "Balance",
+      "Rhythm",
+      "Emphasis",
+      "Unity"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is the focal area that attracts the viewer's attention called?",
+    "options": [
+      "Proportion",
+      "Emphasis",
+      "Repetition",
+      "Variety"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which principle creates a sense of visual movement through repetition?",
+    "options": [
+      "Contrast",
+      "Rhythm",
+      "Scale",
+      "Harmony"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What does proportion describe in a composition?",
+    "options": [
+      "The relationship of sizes between parts",
+      "The roughness of a surface",
+      "The direction of brushstrokes",
+      "The brightness of colours"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which principle helps different parts of an artwork feel connected?",
+    "options": [
+      "Unity",
+      "Distortion",
+      "Isolation",
+      "Foreshortening"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is the deliberate use of noticeable differences in an artwork called?",
+    "options": [
+      "Harmony",
+      "Contrast",
+      "Symmetry",
+      "Gradation"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which type of balance has similar visual weight on both sides of a central axis?",
+    "options": [
+      "Asymmetrical balance",
+      "Radial balance",
+      "Symmetrical balance",
+      "Crystallographic balance"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "Which type of balance arranges elements around a central point?",
+    "options": [
+      "Radial balance",
+      "Asymmetrical balance",
+      "Informal balance",
+      "Linear balance"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is the repeated use of an element or motif in an artwork called?",
+    "options": [
+      "Perspective",
+      "Repetition",
+      "Foreshortening",
+      "Modelling"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "In drawing, what is a contour line primarily used to describe?",
+    "options": [
+      "The outer edge or boundary of a form",
+      "The colour temperature",
+      "The direction of light",
+      "The depth of the background"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is gesture drawing mainly intended to capture?",
+    "options": [
+      "Exact surface detail",
+      "The action, movement and overall pose",
+      "Architectural perspective",
+      "Precise colour relationships"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which drawing method uses parallel or overlapping lines to create tone?",
+    "options": [
+      "Collage",
+      "Hatching",
+      "Stippling",
+      "Frottage"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What is stippling?",
+    "options": [
+      "Applying paint in thick layers",
+      "Creating tone with dots",
+      "Rubbing a textured surface",
+      "Drawing with continuous curves"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "In one-point perspective, receding parallel lines appear to converge at how many vanishing points?",
+    "options": [
+      "One",
+      "Two",
+      "Three",
+      "Four"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Where is the horizon line generally located in linear perspective?",
+    "options": [
+      "At the viewer's eye level",
+      "Always at the bottom of the page",
+      "Always at the top of the page",
+      "At the nearest object's base"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is foreshortening used to represent?",
+    "options": [
+      "A form appearing shorter because it points toward or away from the viewer",
+      "A surface made rough with paint",
+      "A gradual change in colour hue",
+      "A perfectly symmetrical object"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which term describes the arrangement of visual elements within an artwork?",
+    "options": [
+      "Composition",
+      "Pigment",
+      "Medium",
+      "Genre"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "In painting, what is an underpainting?",
+    "options": [
+      "A preliminary layer establishing values or colours",
+      "The final varnish layer",
+      "A painting made only outdoors",
+      "A painting on the reverse of a canvas"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What does the term impasto describe?",
+    "options": [
+      "Very thin, transparent paint",
+      "Thickly applied paint that creates texture",
+      "A drawing made with dots",
+      "A method of transferring prints"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What is glazing in oil painting?",
+    "options": [
+      "Applying a thin transparent layer of paint over a dry layer",
+      "Scraping all paint from the canvas",
+      "Mixing only black and white",
+      "Applying paint with a dry sponge"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which medium is traditionally water-soluble and often produces transparent washes?",
+    "options": [
+      "Oil paint",
+      "Watercolour",
+      "Enamel paint",
+      "Oil pastel"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "What is a monochromatic colour scheme?",
+    "options": [
+      "A scheme using one hue and its variations",
+      "A scheme using only complementary colours",
+      "A scheme using three primary colours",
+      "A scheme using only warm colours"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which group is commonly described as warm colours?",
+    "options": [
+      "Blue, green and violet",
+      "Red, orange and yellow",
+      "Blue, violet and green",
+      "Green, yellow-green and blue"
+    ],
+    "answer": 1
+  },
+  {
+    "question": "Which group is commonly described as cool colours?",
+    "options": [
+      "Red, orange and yellow",
+      "Orange, red-violet and yellow",
+      "Blue, green and violet",
+      "Yellow, orange and green"
+    ],
+    "answer": 2
+  },
+  {
+    "question": "What is negative space in an artwork?",
+    "options": [
+      "The areas around and between the main forms",
+      "The darkest painted area",
+      "An area containing no pigment because the canvas is damaged",
+      "The space behind the frame"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What does scale refer to in visual art?",
+    "options": [
+      "The relative size of an object in relation to another or its context",
+      "The number of colours used",
+      "The thickness of a brush",
+      "The texture of the support"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "Which technique creates the illusion of three-dimensional form through light and shadow?",
+    "options": [
+      "Chiaroscuro",
+      "Decalcomania",
+      "Frottage",
+      "Sgraffito"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is a still life?",
+    "options": [
+      "A depiction of arranged inanimate objects",
+      "A portrait of a moving figure",
+      "A painting of an imaginary city",
+      "A study of clouds only"
+    ],
+    "answer": 0
+  },
+  {
+    "question": "What is the main purpose of a thumbnail sketch during composition planning?",
+    "options": [
+      "To plan the composition quickly in a small format",
+      "To record the chemical formula of pigments",
+      "To produce the final surface texture",
+      "To measure the exact dimensions of a frame"
+    ],
+    "answer": 0
+  }
+]
