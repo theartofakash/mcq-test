@@ -1,30 +1,211 @@
-
 // ======================================
-// DEFAULT QUESTION BANK
+// DEFAULT QUESTION BANK — 40 QUESTIONS
 // ======================================
 
-let questions = [
+const defaultQuestionBank = [
     {
-        question: "Who painted Guernica?",
-        options: [
-            "Salvador Dalí",
-            "Pablo Picasso",
-            "Henri Matisse",
-            "Georges Braque"
-        ],
+        question: "Which element of art refers to the lightness or darkness of a colour?",
+        options: ["Texture", "Value", "Form", "Space"],
         answer: 1
     },
     {
+        question: "Which element of art describes the path of a moving point?",
+        options: ["Line", "Shape", "Colour", "Texture"],
+        answer: 0
+    },
+    {
+        question: "A three-dimensional enclosed volume is best described as:",
+        options: ["Shape", "Pattern", "Form", "Tone"],
+        answer: 2
+    },
+    {
+        question: "Which term describes the surface quality of an artwork?",
+        options: ["Perspective", "Texture", "Balance", "Proportion"],
+        answer: 1
+    },
+    {
+        question: "In colour theory, which pair is complementary?",
+        options: ["Red and orange", "Blue and green", "Red and green", "Yellow and orange"],
+        answer: 2
+    },
+    {
+        question: "Which principle of design creates a sense of visual stability?",
+        options: ["Balance", "Movement", "Contrast", "Emphasis"],
+        answer: 0
+    },
+    {
+        question: "The area that attracts the viewer's attention first is called the:",
+        options: ["Background", "Focal point", "Contour", "Ground"],
+        answer: 1
+    },
+    {
+        question: "Repetition of visual elements to create a visual beat is known as:",
+        options: ["Scale", "Rhythm", "Unity", "Variety"],
+        answer: 1
+    },
+    {
+        question: "The relationship of sizes between parts of an artwork is called:",
+        options: ["Proportion", "Perspective", "Harmony", "Texture"],
+        answer: 0
+    },
+    {
+        question: "Which technique creates the illusion of depth through converging parallel lines?",
+        options: ["Foreshortening", "Linear perspective", "Sfumato", "Hatching"],
+        answer: 1
+    },
+    {
+        question: "Who is traditionally credited with developing the first systematic linear perspective in Renaissance painting?",
+        options: ["Giotto", "Filippo Brunelleschi", "Donatello", "Masaccio"],
+        answer: 1
+    },
+    {
+        question: "Which movement is especially associated with the study of changing light and atmosphere?",
+        options: ["Cubism", "Impressionism", "Dada", "Surrealism"],
+        answer: 1
+    },
+    {
+        question: "Who painted Impression, Sunrise (1872)?",
+        options: ["Claude Monet", "Edgar Degas", "Pierre-Auguste Renoir", "Paul Cézanne"],
+        answer: 0
+    },
+    {
+        question: "Which artist painted A Sunday Afternoon on the Island of La Grande Jatte?",
+        options: ["Vincent van Gogh", "Georges Seurat", "Paul Gauguin", "Henri de Toulouse-Lautrec"],
+        answer: 1
+    },
+    {
+        question: "Which technique is strongly associated with Georges Seurat?",
+        options: ["Frottage", "Pointillism", "Sgraffito", "Impasto"],
+        answer: 1
+    },
+    {
+        question: "Which artist is closely associated with the development of Cubism alongside Pablo Picasso?",
+        options: ["Henri Matisse", "Georges Braque", "Wassily Kandinsky", "Salvador Dalí"],
+        answer: 1
+    },
+    {
+        question: "The painting Les Demoiselles d'Avignon is generally regarded as a landmark in the development of:",
+        options: ["Cubism", "Futurism", "Baroque", "Pop Art"],
+        answer: 0
+    },
+    {
+        question: "Who wrote the first Surrealist Manifesto in 1924?",
+        options: ["André Breton", "Tristan Tzara", "Guillaume Apollinaire", "Marinetti"],
+        answer: 0
+    },
+    {
+        question: "Which artist is famous for dreamlike images featuring melting clocks?",
+        options: ["René Magritte", "Max Ernst", "Salvador Dalí", "Joan Miró"],
+        answer: 2
+    },
+    {
+        question: "Which art movement rejected traditional artistic conventions and embraced chance, absurdity and anti-art?",
+        options: ["Dada", "Neoclassicism", "Realism", "Rococo"],
+        answer: 0
+    },
+    {
+        question: "Who created the readymade artwork Fountain (1917)?",
+        options: ["Marcel Duchamp", "Man Ray", "Kurt Schwitters", "Francis Picabia"],
+        answer: 0
+    },
+    {
+        question: "Which artist is strongly associated with the Bauhaus and abstract geometric composition?",
+        options: ["Paul Klee", "Francisco Goya", "John Constable", "Thomas Gainsborough"],
+        answer: 0
+    },
+    {
         question: "Who painted The Starry Night?",
-        options: [
-            "Claude Monet",
-            "Paul Cézanne",
-            "Vincent van Gogh",
-            "Paul Gauguin"
-        ],
+        options: ["Claude Monet", "Paul Cézanne", "Vincent van Gogh", "Paul Gauguin"],
+        answer: 2
+    },
+    {
+        question: "Who painted Guernica?",
+        options: ["Salvador Dalí", "Pablo Picasso", "Henri Matisse", "Georges Braque"],
+        answer: 1
+    },
+    {
+        question: "Which Indian artist painted Bharat Mata (1905)?",
+        options: ["Nandalal Bose", "Abanindranath Tagore", "Raja Ravi Varma", "Jamini Roy"],
+        answer: 1
+    },
+    {
+        question: "Which artist is widely associated with the Bengal School and the wash technique?",
+        options: ["Abanindranath Tagore", "Amrita Sher-Gil", "F. N. Souza", "M. F. Husain"],
+        answer: 0
+    },
+    {
+        question: "Who founded the Bengal School's institutional movement around the turn of the twentieth century?",
+        options: ["Raja Ravi Varma", "Abanindranath Tagore", "Jamini Roy", "Rabindranath Tagore"],
+        answer: 1
+    },
+    {
+        question: "Which Indian artist is known for adapting folk-art forms and bold, simplified contours in paintings?",
+        options: ["Jamini Roy", "V. S. Gaitonde", "Tyeb Mehta", "Akbar Padamsee"],
+        answer: 0
+    },
+    {
+        question: "Who painted the celebrated work Three Girls (1935)?",
+        options: ["Amrita Sher-Gil", "Arpita Singh", "Anjolie Ela Menon", "B. Prabha"],
+        answer: 0
+    },
+    {
+        question: "Which artist established a lithographic press in Bombay in 1894?",
+        options: ["Abanindranath Tagore", "Raja Ravi Varma", "Nandalal Bose", "Jamini Roy"],
+        answer: 1
+    },
+    {
+        question: "The Progressive Artists' Group was founded in which city in 1947?",
+        options: ["Calcutta", "Madras", "Bombay", "Delhi"],
+        answer: 2
+    },
+    {
+        question: "Which of these artists was a founding member of the Progressive Artists' Group?",
+        options: ["S. H. Raza", "Nandalal Bose", "Benode Behari Mukherjee", "K. K. Hebbar"],
+        answer: 0
+    },
+    {
+        question: "Which Indian modernist is especially known for the Bindu motif?",
+        options: ["M. F. Husain", "S. H. Raza", "F. N. Souza", "K. H. Ara"],
+        answer: 1
+    },
+    {
+        question: "Which artist is associated with the Madras Movement and the Cholamandal Artists' Village?",
+        options: ["K. C. S. Paniker", "Amrita Sher-Gil", "Gaganendranath Tagore", "Hemen Mazumdar"],
+        answer: 0
+    },
+    {
+        question: "The Ajanta caves are especially renowned for their:",
+        options: ["Bronze Chola icons", "Buddhist murals and paintings", "Mughal miniatures", "Company School watercolours"],
+        answer: 1
+    },
+    {
+        question: "Which Indian painting tradition is traditionally associated with the Puri region of Odisha?",
+        options: ["Kalamkari", "Pattachitra", "Phad", "Madhubani"],
+        answer: 1
+    },
+    {
+        question: "Which school of miniature painting is especially associated with the Mughal court under Akbar?",
+        options: ["Mughal painting", "Kangra painting", "Pahari painting", "Deccan painting"],
+        answer: 0
+    },
+    {
+        question: "Which material is commonly used as a traditional support for Indian miniature painting?",
+        options: ["Palm leaf or prepared paper", "Concrete slab", "Glass fibre", "Aluminium sheet"],
+        answer: 0
+    },
+    {
+        question: "In oil painting, what is the role of linseed oil?",
+        options: ["It acts as a pigment", "It is a common drying oil binder/medium", "It removes varnish", "It is used only to prepare paper"],
+        answer: 1
+    },
+    {
+        question: "Which printmaking process produces an image from a raised surface?",
+        options: ["Etching", "Lithography", "Relief printing", "Screen printing"],
         answer: 2
     }
 ];
+
+let questions = [...defaultQuestionBank];
 
 
 // ======================================
@@ -205,54 +386,54 @@ Generate exactly 10 questions.
                 max_tokens: 2200,
 
                 response_format: {
-    type: "json_object",
+                    type: "json_object",
 
-    schema: JSON.stringify({
-        type: "object",
+                    schema: JSON.stringify({
+                        type: "object",
 
-        properties: {
-            questions: {
-                type: "array",
-                minItems: 10,
-                maxItems: 10,
+                        properties: {
+                            questions: {
+                                type: "array",
+                                minItems: 10,
+                                maxItems: 10,
 
-                items: {
-                    type: "object",
+                                items: {
+                                    type: "object",
 
-                    properties: {
-                        question: {
-                            type: "string"
-                        },
+                                    properties: {
+                                        question: {
+                                            type: "string"
+                                        },
 
-                        options: {
-                            type: "array",
-                            minItems: 4,
-                            maxItems: 4,
+                                        options: {
+                                            type: "array",
+                                            minItems: 4,
+                                            maxItems: 4,
 
-                            items: {
-                                type: "string"
+                                            items: {
+                                                type: "string"
+                                            }
+                                        },
+
+                                        answer: {
+                                            type: "integer",
+                                            minimum: 0,
+                                            maximum: 3
+                                        }
+                                    },
+
+                                    required: [
+                                        "question",
+                                        "options",
+                                        "answer"
+                                    ]
+                                }
                             }
                         },
 
-                        answer: {
-                            type: "integer",
-                            minimum: 0,
-                            maximum: 3
-                        }
-                    },
-
-                    required: [
-                        "question",
-                        "options",
-                        "answer"
-                    ]
+                        required: ["questions"]
+                    })
                 }
-            }
-        },
-
-        required: ["questions"]
-    })
-}
 
             });
 
@@ -828,6 +1009,7 @@ document.getElementById("restart").addEventListener("click", function() {
 // ======================================
 
 showQuestion();
+
 
 // ======================================
 // WELCOME POP-UP
