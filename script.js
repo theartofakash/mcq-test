@@ -1,9 +1,9 @@
+
 // ======================================
 // DEFAULT QUESTION BANK
 // ======================================
 
 let questions = [
-
     {
         question: "Who painted Guernica?",
         options: [
@@ -14,7 +14,6 @@ let questions = [
         ],
         answer: 1
     },
-
     {
         question: "Who painted The Starry Night?",
         options: [
@@ -25,7 +24,6 @@ let questions = [
         ],
         answer: 2
     }
-
 ];
 
 
@@ -34,42 +32,378 @@ let questions = [
 // ======================================
 
 let currentQuestion = 0;
-
 let userAnswers = new Array(questions.length).fill(null);
+
+
+// ======================================
+// WEBLLM SETTINGS
+// ======================================
+
+const MODEL_ID = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
+
+let engine = null;
+let webllmModule = null;
+
+
+// ======================================
+// ELEMENTS
+// ======================================
+
+const generateButton = document.getElementById("generate-button");
+const generationStatus = document.getElementById("generation-status");
 
 
 // ======================================
 // AI QUESTION GENERATOR
 // ======================================
 
-document.getElementById("generate-button")
-    .addEventListener("click", function() {
+generateButton.addEventListener("click", generateQuestions);
 
-        const topic = document.getElementById("topic-input").value.trim();
 
-        const difficulty = document.querySelector(
-            'input[name="difficulty"]:checked'
-        ).value;
+async function generateQuestions() {
 
-        const status = document.getElementById("generation-status");
+    const topic = document.getElementById("topic-input").value.trim();
 
-        if (topic === "") {
+    const selectedDifficulty = document.querySelector(
+        'input[name="difficulty"]:checked'
+    );
 
-            status.textContent = "Please enter a topic first.";
+    if (topic === "") {
+        generationStatus.textContent = "Please enter a topic first.";
+        return;
+    }
 
-            return;
+    if (!selectedDifficulty) {
+        generationStatus.textContent = "Please select a difficulty.";
+        return;
+    }
+
+    const difficulty = selectedDifficulty.value;
+
+    generateButton.disabled = true;
+
+    try {
+
+        // Check WebGPU support
+
+        if (!navigator.gpu) {
+            throw new Error(
+                "Your browser or device does not support WebGPU. AI generation is unavailable on this device. You can still use the Manual Question Importer."
+            );
+        }
+
+
+        // Load WebLLM
+
+        if (!engine) {
+
+            generationStatus.textContent =
+                "Connecting to the AI model...";
+
+            webllmModule = await import(
+                "https://esm.run/@mlc-ai/web-llm"
+            );
+
+            generationStatus.textContent =
+                "Downloading and preparing the AI model. This may take some time on the first visit...";
+
+            engine = await webllmModule.CreateMLCEngine(
+                MODEL_ID,
+                {
+                    initProgressCallback: function (report) {
+
+                        if (report && report.text) {
+                            generationStatus.textContent =
+                                "Loading AI model: " + report.text;
+                        }
+
+                    }
+                }
+            );
 
         }
 
-        status.textContent =
-            "Topic: " + topic +
-            " | Difficulty: " + difficulty +
-            " | AI service is not connected yet.";
 
-        // AI BACKEND CONNECTION WILL BE ADDED HERE.
+        // Generate questions in batches of 10
+
+        const generatedQuestions = [];
+
+        for (let batch = 0; batch < 5; batch++) {
+
+            const batchNumber = batch + 1;
+
+            generationStatus.textContent =
+                `Generating batch ${batchNumber} of 5...`;
 
 
-    });
+            const prompt = `
+Create exactly 10 multiple-choice examination questions.
+
+TOPIC:
+${topic}
+
+DIFFICULTY:
+${difficulty}
+
+REQUIREMENTS:
+
+1. Every question must be relevant to the given topic.
+2. Each question must have exactly four options.
+3. Only one option must be correct.
+4. The three incorrect options must be plausible.
+5. Avoid duplicate questions.
+6. Do not repeat the same question in different wording.
+7. Make the questions appropriate for the selected difficulty.
+8. Use accurate and factually reliable information.
+9. Do not invent historical dates, artists, artworks, facts or events.
+10. Distribute correct answers across A, B, C and D.
+11. Do not include explanations.
+12. Do not include introductory or concluding text.
+
+Return ONLY valid JSON in this exact structure:
+
+{
+  "questions": [
+    {
+      "question": "Question text",
+      "options": [
+        "Option A",
+        "Option B",
+        "Option C",
+        "Option D"
+      ],
+      "answer": 0
+    }
+  ]
+}
+
+The answer must be a number:
+0 = Option A
+1 = Option B
+2 = Option C
+3 = Option D
+
+Generate exactly 10 questions.
+`;
+
+
+            const response = await engine.chat.completions.create({
+
+                messages: [
+                    {
+                        role: "system",
+                        content:
+                            "You are an accurate examination question generator. Follow the requested JSON structure exactly."
+                    },
+                    {
+                        role: "user",
+                        content: prompt
+                    }
+                ],
+
+                temperature: 0.3,
+                max_tokens: 2200,
+
+                response_format: {
+    type: "json_object",
+
+    schema: JSON.stringify({
+        type: "object",
+
+        properties: {
+            questions: {
+                type: "array",
+                minItems: 10,
+                maxItems: 10,
+
+                items: {
+                    type: "object",
+
+                    properties: {
+                        question: {
+                            type: "string"
+                        },
+
+                        options: {
+                            type: "array",
+                            minItems: 4,
+                            maxItems: 4,
+
+                            items: {
+                                type: "string"
+                            }
+                        },
+
+                        answer: {
+                            type: "integer",
+                            minimum: 0,
+                            maximum: 3
+                        }
+                    },
+
+                    required: [
+                        "question",
+                        "options",
+                        "answer"
+                    ]
+                }
+            }
+        },
+
+        required: ["questions"]
+    })
+}
+
+            });
+
+
+            // Read AI response
+
+            const aiText =
+                response.choices[0].message.content;
+
+            if (!aiText) {
+                throw new Error(
+                    `The AI returned an empty response in batch ${batchNumber}.`
+                );
+            }
+
+
+            // Convert response into JavaScript data
+
+            let parsedData;
+
+            try {
+
+                parsedData = JSON.parse(aiText);
+
+            } catch (error) {
+
+                throw new Error(
+                    `The AI returned invalid JSON in batch ${batchNumber}. Please try again.`
+                );
+
+            }
+
+
+            if (
+                !parsedData.questions ||
+                !Array.isArray(parsedData.questions)
+            ) {
+                throw new Error(
+                    `The AI response in batch ${batchNumber} has an incorrect structure.`
+                );
+            }
+
+
+            // Validate every question
+
+            const validBatch = parsedData.questions.filter(function(q) {
+
+                return (
+                    q &&
+                    typeof q.question === "string" &&
+                    q.question.trim() !== "" &&
+                    Array.isArray(q.options) &&
+                    q.options.length === 4 &&
+                    q.options.every(function(option) {
+                        return (
+                            typeof option === "string" &&
+                            option.trim() !== ""
+                        );
+                    }) &&
+                    Number.isInteger(q.answer) &&
+                    q.answer >= 0 &&
+                    q.answer <= 3
+                );
+
+            });
+
+
+            if (validBatch.length !== 10) {
+
+                throw new Error(
+                    `Batch ${batchNumber} did not contain 10 valid questions. Only ${validBatch.length} passed validation. Please try again.`
+                );
+
+            }
+
+
+            generatedQuestions.push(...validBatch);
+
+        }
+
+
+        // Final validation
+
+        if (generatedQuestions.length !== 50) {
+            throw new Error(
+                "The AI did not generate exactly 50 valid questions."
+            );
+        }
+
+
+        // Replace the current question bank
+
+        questions = generatedQuestions;
+
+        currentQuestion = 0;
+
+        userAnswers = new Array(questions.length).fill(null);
+
+
+        // Update quiz title
+
+        document.getElementById("test-title").textContent =
+            `${topic} — ${difficulty} Test`;
+
+
+        // Hide results if visible
+
+        document.getElementById("result-container")
+            .classList.add("hidden");
+
+
+        // Show quiz
+
+        document.getElementById("quiz-container")
+            .classList.remove("hidden");
+
+
+        // Display first question
+
+        showQuestion();
+
+
+        generationStatus.textContent =
+            "Successfully generated 50 questions!";
+
+
+        // Scroll to quiz
+
+        document.getElementById("quiz-container")
+            .scrollIntoView({
+                behavior: "smooth"
+            });
+
+    }
+
+    catch (error) {
+
+        console.error("AI Generator Error:", error);
+
+        generationStatus.textContent =
+            "Generation failed: " + error.message;
+
+    }
+
+    finally {
+
+        generateButton.disabled = false;
+
+    }
+
+}
 
 
 // ======================================
@@ -83,11 +417,8 @@ function importQuestions() {
     const status = document.getElementById("import-status");
 
     if (input.trim() === "") {
-
         status.textContent = "Please paste your questions first.";
-
         return;
-
     }
 
     const blocks = input.trim().split(/\n\s*\n/);
@@ -119,7 +450,6 @@ function importQuestions() {
                 );
 
                 return;
-
             }
 
             const label = match[1].toUpperCase();
@@ -222,7 +552,6 @@ function importQuestions() {
             "Import failed:\n" + errors.join("\n");
 
         return;
-
     }
 
 
@@ -231,6 +560,9 @@ function importQuestions() {
     currentQuestion = 0;
 
     userAnswers = new Array(questions.length).fill(null);
+
+    document.getElementById("test-title").textContent =
+        "Imported MCQ Test";
 
     document.getElementById("result-container")
         .classList.add("hidden");
@@ -282,9 +614,7 @@ function showQuestion() {
             String.fromCharCode(65 + index) + ". " + option;
 
         if (userAnswers[currentQuestion] === index) {
-
             button.classList.add("selected");
-
         }
 
         button.addEventListener("click", function() {
