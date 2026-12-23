@@ -1,14 +1,85 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>MCQ Test Generator</title>
-
     <link rel="stylesheet" href="style.css">
 </head>
+
+<!-- WELCOME POP-UP -->
+
+<div id="welcome-modal" class="welcome-modal">
+
+    <div class="welcome-content">
+
+        <h2>Welcome to MCQ Generator!</h2>
+
+        <p class="welcome-creator">
+            Created by Akash
+        </p>
+
+        <hr>
+
+        <p>
+            Welcome! I created this platform to make
+            practising and preparing for examinations easier.
+        </p>
+
+        <h3>What can you do here?</h3>
+
+        <p>
+            Generate 50 multiple-choice questions on almost
+            any topic using AI. Choose your preferred
+            difficulty level and test your knowledge.
+        </p>
+
+        <h3>A quick note about the AI</h3>
+
+        <p>
+            The first time you use the AI question generator,
+            it may take approximately <strong> 4-5 minutes</strong>
+            to download and prepare the AI model and generate
+            your first set of 50 questions. Please be patient!
+        </p>
+
+        <p>
+            Once the model has loaded, subsequent generations
+            should be considerably faster.
+        </p>
+
+        <h3>Have suggestions or feedback?</h3>
+
+        <p>
+            I'd love to hear your thoughts! If you have
+            suggestions or encounter any issues, feel free
+            to contact me on Instagram.
+        </p>
+
+        <a
+            href="https://www.instagram.com/theartofakash/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="instagram-link"
+        >
+            @theartofakash
+        </a>
+
+        <p class="welcome-thanks">
+            Thank you for visiting. Happy learning!
+        </p>
+
+        <button id="welcome-close">
+            Continue to Website
+        </button>
+
+    </div>
+
+</div>
+
+<!-- END WELCOME POP-UP -->
 
 <body>
 
@@ -23,67 +94,52 @@
 
         <!-- AI QUESTION GENERATOR -->
 
-        <section class="import-container">
+<section class="import-container">
 
-            <h2>AI Question Generator</h2>
+    <h2>AI Question Generator</h2>
 
-            <p>
-                Enter a topic and generate 50 MCQs automatically.
-            </p>
+    <p>Enter a topic and generate 50 MCQs automatically.</p>
 
-            <textarea
-                id="topic-input"
-                placeholder="Enter your topic or prompt here..."
-            ></textarea>
+    <textarea
+        id="topic-input"
+        placeholder="Enter your topic or prompt here..."
+    ></textarea>
 
-            <h3>Select Difficulty</h3>
+    <h3>Select Difficulty</h3>
 
-            <div class="difficulty-options">
+    <div class="difficulty-options">
 
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Medium"
-                        checked
-                    >
-                    Medium
-                </label>
+        <label>
+            <input type="radio" name="difficulty" value="Medium" checked>
+            Medium
+        </label>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Hard"
-                    >
-                    Hard
-                </label>
+        <label>
+            <input type="radio" name="difficulty" value="Hard">
+            Hard
+        </label>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Super Hard"
-                    >
-                    Super Hard
-                </label>
+        <label>
+            <input type="radio" name="difficulty" value="Super Hard">
+            Super Hard
+        </label>
 
-            </div>
+    </div>
 
-            <button id="generate-button">
-                Generate 50 MCQs
-            </button>
+    <button id="generate-button">
+        Generate 50 MCQs
+    </button>
 
-            <p id="generation-status" role="status"></p>
+    <p id="generation-status" role="status"></p>
 
-        </section>
+</section>
 
 
-        <!-- MANUAL QUESTION IMPORTER -->
+<!-- MANUAL QUESTION IMPORTER -->
 
-        <section class="import-container">
+<section class="import-container">
 
-            <h2>Manual Question Importer</h2>
+            <h2>Question Bank Importer</h2>
 
             <p>
                 Paste your questions in the format shown below.
@@ -91,12 +147,7 @@
 
             <textarea
                 id="question-input"
-                placeholder="Q: Who painted Guernica?
-A: Salvador Dalí
-B: Pablo Picasso
-C: Henri Matisse
-D: Georges Braque
-Answer: B"
+                placeholder="Q: Who painted Guernica?&#10;A: Salvador Dalí&#10;B: Pablo Picasso&#10;C: Henri Matisse&#10;D: Georges Braque&#10;Answer: B"
             ></textarea>
 
             <button id="import-button">
@@ -163,7 +214,6 @@ Answer: B"
 
             <hr>
 
-
             <!-- WRONG ANSWER REVIEW -->
 
             <h2 id="review-heading">
@@ -191,3 +241,4 @@ Answer: B"
 </body>
 
 </html>
+
