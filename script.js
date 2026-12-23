@@ -217,21 +217,11 @@ let userAnswers = new Array(questions.length).fill(null);
 
 
 // ======================================
-// WEBLLM SETTINGS
+// GEMINI API SETTINGS
 // ======================================
 
-const MODEL_ID = "Qwen2.5-1.5B-Instruct-q4f16_1-MLC";
-
-let engine = null;
-let webllmModule = null;
-
-
-// ======================================
-// ELEMENTS
-// ======================================
-
-const generateButton = document.getElementById("generate-button");
-const generationStatus = document.getElementById("generation-status");
+const WORKER_URL =
+    "https://mcq-generator-api.alwaysakash-art.workers.dev";
 
 
 // ======================================
@@ -265,59 +255,26 @@ async function generateQuestions() {
 
     try {
 
-        // Check WebGPU support
-
-        if (!navigator.gpu) {
-            throw new Error(
-                "Your browser or device does not support WebGPU. AI generation is unavailable on this device. You can still use the Manual Question Importer."
-            );
-        }
-
-
-        // Load WebLLM
-
-        if (!engine) {
-
-            generationStatus.textContent =
-                "Connecting to the AI model...";
-
-            webllmModule = await import(
-                "https://esm.run/@mlc-ai/web-llm"
-            );
-
-            generationStatus.textContent =
-                "Downloading and preparing the AI model. This may take some time on the first visit...";
-
-            engine = await webllmModule.CreateMLCEngine(
-                MODEL_ID,
-                {
-                    initProgressCallback: function (report) {
-
-                        if (report && report.text) {
-                            generationStatus.textContent =
-                                "Loading AI model: " + report.text;
-                        }
-
-                    }
-                }
-            );
-
-        }
-
-
-        // Generate questions in batches of 10
-
         const generatedQuestions = [];
+
+        // Generate 50 questions in 5 batches of 10
 
         for (let batch = 0; batch < 5; batch++) {
 
             const batchNumber = batch + 1;
 
             generationStatus.textContent =
-                `Generating batch ${batchNumber} of 5...`;
+                `Generating batch ${batchNumber} of 5 using Gemini...`;
 
+            // Avoid repeating questions from previous batches
+
+            const previousQuestions = generatedQuestions
+                .map(q => q.question)
+                .join("\n");
 
             const prompt = `
+You are an accurate examination question generator.
+
 Create exactly 10 multiple-choice examination questions.
 
 TOPIC:
@@ -326,22 +283,25 @@ ${topic}
 DIFFICULTY:
 ${difficulty}
 
+PREVIOUSLY GENERATED QUESTIONS:
+${previousQuestions || "None"}
+
 REQUIREMENTS:
 
-1. Every question must be relevant to the given topic.
+1. Every question must be relevant to the topic.
 2. Each question must have exactly four options.
 3. Only one option must be correct.
-4. The three incorrect options must be plausible.
-5. Avoid duplicate questions.
-6. Do not repeat the same question in different wording.
-7. Make the questions appropriate for the selected difficulty.
-8. Use accurate and factually reliable information.
-9. Do not invent historical dates, artists, artworks, facts or events.
-10. Distribute correct answers across A, B, C and D.
-11. Do not include explanations.
-12. Do not include introductory or concluding text.
+4. The incorrect options must be plausible.
+5. Do not repeat previous questions.
+6. Do not repeat questions in this batch.
+7. Use accurate and factually reliable information.
+8. Do not invent historical dates, artists, artworks or events.
+9. Distribute correct answers across A, B, C and D.
+10. Do not include explanations.
+11. Do not include introductory or concluding text.
+12. Return exactly 10 questions.
 
-Return ONLY valid JSON in this exact structure:
+Return ONLY valid JSON in this structure:
 
 {
   "questions": [
@@ -368,100 +328,91 @@ Generate exactly 10 questions.
 `;
 
 
-            const response = await engine.chat.completions.create({
+            // Send prompt to Cloudflare Worker
 
-                messages: [
-                    {
-                        role: "system",
-                        content:
-                            "You are an accurate examination question generator. Follow the requested JSON structure exactly."
-                    },
-                    {
-                        role: "user",
-                        content: prompt
-                    }
-                ],
+            generationStatus.textContent =
+                `Sending batch ${batchNumber} to Gemini...`;
 
-                temperature: 0.3,
-                max_tokens: 2200,
+            const response = await fetch(WORKER_URL, {
 
-                response_format: {
-                    type: "json_object",
+                method: "POST",
 
-                    schema: JSON.stringify({
-                        type: "object",
+                headers: {
+                    "Content-Type": "application/json"
+                },
 
-                        properties: {
-                            questions: {
-                                type: "array",
-                                minItems: 10,
-                                maxItems: 10,
-
-                                items: {
-                                    type: "object",
-
-                                    properties: {
-                                        question: {
-                                            type: "string"
-                                        },
-
-                                        options: {
-                                            type: "array",
-                                            minItems: 4,
-                                            maxItems: 4,
-
-                                            items: {
-                                                type: "string"
-                                            }
-                                        },
-
-                                        answer: {
-                                            type: "integer",
-                                            minimum: 0,
-                                            maximum: 3
-                                        }
-                                    },
-
-                                    required: [
-                                        "question",
-                                        "options",
-                                        "answer"
-                                    ]
-                                }
-                            }
-                        },
-
-                        required: ["questions"]
-                    })
-                }
+                body: JSON.stringify({
+                    prompt: prompt
+                })
 
             });
 
 
-            // Read AI response
+            // Read backend response
 
-            const aiText =
-                response.choices[0].message.content;
+            let responseData;
 
-            if (!aiText) {
+            try {
+                responseData = await response.json();
+            } catch (error) {
                 throw new Error(
-                    `The AI returned an empty response in batch ${batchNumber}.`
+                    "The backend returned an unreadable response."
                 );
             }
 
 
-            // Convert response into JavaScript data
+            if (!response.ok) {
+
+                throw new Error(
+                    responseData.details ||
+                    responseData.error ||
+                    `Backend request failed with status ${response.status}.`
+                );
+
+            }
+
+
+            const aiText = responseData.text;
+
+            if (!aiText || typeof aiText !== "string") {
+
+                throw new Error(
+                    `Gemini returned an empty response in batch ${batchNumber}.`
+                );
+
+            }
+
+
+            // Parse JSON, including responses wrapped in code fences
 
             let parsedData;
 
             try {
 
-                parsedData = JSON.parse(aiText);
+                let cleanedText = aiText.trim();
+
+                cleanedText = cleanedText
+                    .replace(/^```(?:json)?\s*/i, "")
+                    .replace(/\s*```$/, "");
+
+                const firstBrace = cleanedText.indexOf("{");
+                const lastBrace = cleanedText.lastIndexOf("}");
+
+                if (firstBrace === -1 || lastBrace === -1) {
+                    throw new Error("JSON object not found.");
+                }
+
+                cleanedText = cleanedText.substring(
+                    firstBrace,
+                    lastBrace + 1
+                );
+
+                parsedData = JSON.parse(cleanedText);
 
             } catch (error) {
 
                 throw new Error(
-                    `The AI returned invalid JSON in batch ${batchNumber}. Please try again.`
+                    `Gemini returned invalid JSON in batch ${batchNumber}. Please try again.`
                 );
 
             }
@@ -471,13 +422,15 @@ Generate exactly 10 questions.
                 !parsedData.questions ||
                 !Array.isArray(parsedData.questions)
             ) {
+
                 throw new Error(
-                    `The AI response in batch ${batchNumber} has an incorrect structure.`
+                    `Incorrect response structure in batch ${batchNumber}.`
                 );
+
             }
 
 
-            // Validate every question
+            // Validate questions
 
             const validBatch = parsedData.questions.filter(function(q) {
 
@@ -504,7 +457,33 @@ Generate exactly 10 questions.
             if (validBatch.length !== 10) {
 
                 throw new Error(
-                    `Batch ${batchNumber} did not contain 10 valid questions. Only ${validBatch.length} passed validation. Please try again.`
+                    `Batch ${batchNumber} contained ${validBatch.length} valid questions instead of 10. Please try again.`
+                );
+
+            }
+
+
+            // Check for duplicate questions
+
+            const existingQuestions = new Set(
+                generatedQuestions.map(function(q) {
+                    return q.question.trim().toLowerCase();
+                })
+            );
+
+            const batchQuestions = validBatch.map(function(q) {
+                return q.question.trim().toLowerCase();
+            });
+
+            const uniqueBatchQuestions = new Set(batchQuestions);
+
+            if (
+                uniqueBatchQuestions.size !== 10 ||
+                batchQuestions.some(q => existingQuestions.has(q))
+            ) {
+
+                throw new Error(
+                    `Duplicate questions detected in batch ${batchNumber}. Please generate again.`
                 );
 
             }
@@ -518,13 +497,15 @@ Generate exactly 10 questions.
         // Final validation
 
         if (generatedQuestions.length !== 50) {
+
             throw new Error(
-                "The AI did not generate exactly 50 valid questions."
+                "Gemini did not generate exactly 50 valid questions."
             );
+
         }
 
 
-        // Replace the current question bank
+        // Replace current question bank
 
         questions = generatedQuestions;
 
@@ -539,7 +520,7 @@ Generate exactly 10 questions.
             `${topic} — ${difficulty} Test`;
 
 
-        // Hide results if visible
+        // Hide previous results
 
         document.getElementById("result-container")
             .classList.add("hidden");
@@ -551,13 +532,11 @@ Generate exactly 10 questions.
             .classList.remove("hidden");
 
 
-        // Display first question
-
         showQuestion();
 
 
         generationStatus.textContent =
-            "Successfully generated 50 questions!";
+            "Successfully generated 50 questions using Gemini!";
 
 
         // Scroll to quiz
@@ -571,7 +550,7 @@ Generate exactly 10 questions.
 
     catch (error) {
 
-        console.error("AI Generator Error:", error);
+        console.error("Gemini Generator Error:", error);
 
         generationStatus.textContent =
             "Generation failed: " + error.message;
