@@ -205,15 +205,33 @@ const defaultQuestionBank = [
     }
 ];
 
-let questions = [...defaultQuestionBank];
-
 
 // ======================================
 // QUIZ VARIABLES
 // ======================================
 
+let questions = [...defaultQuestionBank];
+
 let currentQuestion = 0;
+
 let userAnswers = new Array(questions.length).fill(null);
+
+
+// ======================================
+// HTML ELEMENT REFERENCES
+// ======================================
+
+const generateButton = document.getElementById("generate-button");
+
+const generationStatus = document.getElementById("generation-status");
+
+const topicInput = document.getElementById("topic-input");
+
+const questionInput = document.getElementById("question-input");
+
+const importButton = document.getElementById("import-button");
+
+const importStatus = document.getElementById("import-status");
 
 
 // ======================================
@@ -231,21 +249,37 @@ const WORKER_URL =
 generateButton.addEventListener("click", generateQuestions);
 
 
+function normalizeQuestion(question) {
+
+    return question
+        .toLowerCase()
+        .replace(/[^\p{L}\p{N}]+/gu, " ")
+        .trim();
+
+}
+
+
 async function generateQuestions() {
 
-    const topic = document.getElementById("topic-input").value.trim();
+    const topic = topicInput.value.trim();
 
     const selectedDifficulty = document.querySelector(
         'input[name="difficulty"]:checked'
     );
 
     if (topic === "") {
-        generationStatus.textContent = "Please enter a topic first.";
+
+        generationStatus.textContent =
+            "Please enter a topic first.";
+
         return;
     }
 
     if (!selectedDifficulty) {
-        generationStatus.textContent = "Please select a difficulty.";
+
+        generationStatus.textContent =
+            "Please select a difficulty.";
+
         return;
     }
 
@@ -253,11 +287,15 @@ async function generateQuestions() {
 
     generateButton.disabled = true;
 
+    importButton.disabled = true;
+
     try {
 
         const generatedQuestions = [];
 
-        // Generate 50 questions in 5 batches of 10
+        const existingQuestionSet = new Set();
+
+        // Generate 50 questions in 5 batches of 10.
 
         for (let batch = 0; batch < 5; batch++) {
 
@@ -266,7 +304,7 @@ async function generateQuestions() {
             generationStatus.textContent =
                 `Generating batch ${batchNumber} of 5 using Gemini...`;
 
-            // Avoid repeating questions from previous batches
+            // Keep previous question references reasonably short.
 
             const previousQuestions = generatedQuestions
                 .map(q => q.question)
@@ -283,7 +321,7 @@ ${topic}
 DIFFICULTY:
 ${difficulty}
 
-PREVIOUSLY GENERATED QUESTIONS:
+QUESTIONS ALREADY GENERATED:
 ${previousQuestions || "None"}
 
 REQUIREMENTS:
@@ -291,7 +329,7 @@ REQUIREMENTS:
 1. Every question must be relevant to the topic.
 2. Each question must have exactly four options.
 3. Only one option must be correct.
-4. The incorrect options must be plausible.
+4. Incorrect options must be plausible.
 5. Do not repeat previous questions.
 6. Do not repeat questions in this batch.
 7. Use accurate and factually reliable information.
@@ -318,7 +356,7 @@ Return ONLY valid JSON in this structure:
   ]
 }
 
-The answer must be a number:
+Answer must be a number:
 0 = Option A
 1 = Option B
 2 = Option C
@@ -328,10 +366,22 @@ Generate exactly 10 questions.
 `;
 
 
-            // Send prompt to Cloudflare Worker
+            // Check prompt length before sending.
+
+            if (prompt.length > 9500) {
+
+                throw new Error(
+                    "The prompt is too long. Please use a shorter topic name."
+                );
+
+            }
+
 
             generationStatus.textContent =
                 `Sending batch ${batchNumber} to Gemini...`;
+
+
+            // Send prompt to Cloudflare Worker.
 
             const response = await fetch(WORKER_URL, {
 
@@ -348,16 +398,20 @@ Generate exactly 10 questions.
             });
 
 
-            // Read backend response
+            // Read backend response.
 
             let responseData;
 
             try {
+
                 responseData = await response.json();
+
             } catch (error) {
+
                 throw new Error(
                     "The backend returned an unreadable response."
                 );
+
             }
 
 
@@ -383,7 +437,7 @@ Generate exactly 10 questions.
             }
 
 
-            // Parse JSON, including responses wrapped in code fences
+            // Parse JSON, including responses wrapped in code fences.
 
             let parsedData;
 
@@ -396,10 +450,13 @@ Generate exactly 10 questions.
                     .replace(/\s*```$/, "");
 
                 const firstBrace = cleanedText.indexOf("{");
+
                 const lastBrace = cleanedText.lastIndexOf("}");
 
                 if (firstBrace === -1 || lastBrace === -1) {
+
                     throw new Error("JSON object not found.");
+
                 }
 
                 cleanedText = cleanedText.substring(
@@ -430,7 +487,18 @@ Generate exactly 10 questions.
             }
 
 
-            // Validate questions
+            // Require exactly 10 questions.
+
+            if (parsedData.questions.length !== 10) {
+
+                throw new Error(
+                    `Gemini returned ${parsedData.questions.length} questions instead of 10 in batch ${batchNumber}.`
+                );
+
+            }
+
+
+            // Validate every question.
 
             const validBatch = parsedData.questions.filter(function(q) {
 
@@ -441,10 +509,12 @@ Generate exactly 10 questions.
                     Array.isArray(q.options) &&
                     q.options.length === 4 &&
                     q.options.every(function(option) {
+
                         return (
                             typeof option === "string" &&
                             option.trim() !== ""
                         );
+
                     }) &&
                     Number.isInteger(q.answer) &&
                     q.answer >= 0 &&
@@ -457,44 +527,62 @@ Generate exactly 10 questions.
             if (validBatch.length !== 10) {
 
                 throw new Error(
-                    `Batch ${batchNumber} contained ${validBatch.length} valid questions instead of 10. Please try again.`
+                    `Batch ${batchNumber} contained invalid questions. Please try again.`
                 );
 
             }
 
 
-            // Check for duplicate questions
+            // Check for duplicates across all batches.
 
-            const existingQuestions = new Set(
-                generatedQuestions.map(function(q) {
-                    return q.question.trim().toLowerCase();
-                })
-            );
+            const batchQuestionSet = new Set();
 
-            const batchQuestions = validBatch.map(function(q) {
-                return q.question.trim().toLowerCase();
+            for (const q of validBatch) {
+
+                const normalized = normalizeQuestion(q.question);
+
+                if (
+                    existingQuestionSet.has(normalized) ||
+                    batchQuestionSet.has(normalized)
+                ) {
+
+                    throw new Error(
+                        `Duplicate questions detected in batch ${batchNumber}. Please generate again.`
+                    );
+
+                }
+
+                batchQuestionSet.add(normalized);
+
+            }
+
+
+            // Add validated questions.
+
+            validBatch.forEach(function(q) {
+
+                generatedQuestions.push({
+
+                    question: q.question.trim(),
+
+                    options: q.options.map(option => option.trim()),
+
+                    answer: q.answer
+
+                });
+
+                existingQuestionSet.add(
+                    normalizeQuestion(q.question)
+                );
+
             });
-
-            const uniqueBatchQuestions = new Set(batchQuestions);
-
-            if (
-                uniqueBatchQuestions.size !== 10 ||
-                batchQuestions.some(q => existingQuestions.has(q))
-            ) {
-
-                throw new Error(
-                    `Duplicate questions detected in batch ${batchNumber}. Please generate again.`
-                );
-
-            }
-
-
-            generatedQuestions.push(...validBatch);
 
         }
 
 
-        // Final validation
+        // ======================================
+        // FINAL VALIDATION
+        // ======================================
 
         if (generatedQuestions.length !== 50) {
 
@@ -505,7 +593,9 @@ Generate exactly 10 questions.
         }
 
 
-        // Replace current question bank
+        // ======================================
+        // REPLACE CURRENT QUESTION BANK
+        // ======================================
 
         questions = generatedQuestions;
 
@@ -514,19 +604,19 @@ Generate exactly 10 questions.
         userAnswers = new Array(questions.length).fill(null);
 
 
-        // Update quiz title
+        // Update quiz title.
 
         document.getElementById("test-title").textContent =
             `${topic} — ${difficulty} Test`;
 
 
-        // Hide previous results
+        // Hide previous results.
 
         document.getElementById("result-container")
             .classList.add("hidden");
 
 
-        // Show quiz
+        // Show quiz.
 
         document.getElementById("quiz-container")
             .classList.remove("hidden");
@@ -539,7 +629,7 @@ Generate exactly 10 questions.
             "Successfully generated 50 questions using Gemini!";
 
 
-        // Scroll to quiz
+        // Scroll to quiz.
 
         document.getElementById("quiz-container")
             .scrollIntoView({
@@ -561,6 +651,8 @@ Generate exactly 10 questions.
 
         generateButton.disabled = false;
 
+        importButton.disabled = false;
+
     }
 
 }
@@ -572,20 +664,24 @@ Generate exactly 10 questions.
 
 function importQuestions() {
 
-    const input = document.getElementById("question-input").value;
-
-    const status = document.getElementById("import-status");
+    const input = questionInput.value;
 
     if (input.trim() === "") {
-        status.textContent = "Please paste your questions first.";
+
+        importStatus.textContent =
+            "Please paste your questions first.";
+
         return;
+
     }
+
 
     const blocks = input.trim().split(/\n\s*\n/);
 
     const importedQuestions = [];
 
     const errors = [];
+
 
     blocks.forEach(function(block, index) {
 
@@ -599,6 +695,9 @@ function importQuestions() {
 
         let answer = null;
 
+        let seenLabels = new Set();
+
+
         lines.forEach(function(line) {
 
             const match = line.match(/^([QABCD]|ANSWER)\s*:\s*(.*)$/i);
@@ -610,33 +709,57 @@ function importQuestions() {
                 );
 
                 return;
+
             }
+
 
             const label = match[1].toUpperCase();
 
             const value = match[2].trim();
 
+
+            if (seenLabels.has(label)) {
+
+                errors.push(
+                    `Question ${index + 1}: Duplicate ${label} field.`
+                );
+
+                return;
+
+            }
+
+            seenLabels.add(label);
+
+
             if (label === "Q") {
-
-                if (question !== "") {
-
-                    errors.push(
-                        `Question ${index + 1}: Duplicate question.`
-                    );
-
-                }
 
                 question = value;
 
             }
 
-            else if (label === "A") options[0] = value;
+            else if (label === "A") {
 
-            else if (label === "B") options[1] = value;
+                options[0] = value;
 
-            else if (label === "C") options[2] = value;
+            }
 
-            else if (label === "D") options[3] = value;
+            else if (label === "B") {
+
+                options[1] = value;
+
+            }
+
+            else if (label === "C") {
+
+                options[2] = value;
+
+            }
+
+            else if (label === "D") {
+
+                options[3] = value;
+
+            }
 
             else if (label === "ANSWER") {
 
@@ -659,7 +782,7 @@ function importQuestions() {
         });
 
 
-        if (question === "") {
+        if (!question) {
 
             errors.push(
                 `Question ${index + 1}: Missing question.`
@@ -667,13 +790,25 @@ function importQuestions() {
 
         }
 
-        if (options.length !== 4 || options.some(option => !option)) {
+
+        const allOptionsPresent = [0, 1, 2, 3].every(function(i) {
+
+            return (
+                typeof options[i] === "string" &&
+                options[i].trim() !== ""
+            );
+
+        });
+
+
+        if (!allOptionsPresent) {
 
             errors.push(
                 `Question ${index + 1}: Four options are required.`
             );
 
         }
+
 
         if (answer === null) {
 
@@ -685,9 +820,8 @@ function importQuestions() {
 
 
         if (
-            question !== "" &&
-            options.length === 4 &&
-            options.every(option => option) &&
+            question &&
+            allOptionsPresent &&
             answer !== null
         ) {
 
@@ -706,14 +840,29 @@ function importQuestions() {
     });
 
 
+    // Stop if any errors are found.
+
     if (errors.length > 0) {
 
-        status.textContent =
+        importStatus.textContent =
             "Import failed:\n" + errors.join("\n");
 
         return;
+
     }
 
+
+    if (importedQuestions.length === 0) {
+
+        importStatus.textContent =
+            "No valid questions were found.";
+
+        return;
+
+    }
+
+
+    // Replace current question bank.
 
     questions = importedQuestions;
 
@@ -721,18 +870,23 @@ function importQuestions() {
 
     userAnswers = new Array(questions.length).fill(null);
 
+
     document.getElementById("test-title").textContent =
         "Imported MCQ Test";
+
 
     document.getElementById("result-container")
         .classList.add("hidden");
 
+
     document.getElementById("quiz-container")
         .classList.remove("hidden");
 
+
     showQuestion();
 
-    status.textContent =
+
+    importStatus.textContent =
         `Successfully imported ${questions.length} questions!`;
 
 }
@@ -742,8 +896,7 @@ function importQuestions() {
 // IMPORT BUTTON
 // ======================================
 
-document.getElementById("import-button")
-    .addEventListener("click", importQuestions);
+importButton.addEventListener("click", importQuestions);
 
 
 // ======================================
@@ -754,28 +907,40 @@ function showQuestion() {
 
     const questionData = questions[currentQuestion];
 
+    if (!questionData) return;
+
+
     document.getElementById("question-number").textContent =
         `Question ${currentQuestion + 1} of ${questions.length}`;
 
+
     document.getElementById("question").textContent =
         questionData.question;
+
 
     const optionsContainer = document.getElementById("options");
 
     optionsContainer.innerHTML = "";
 
+
     questionData.options.forEach(function(option, index) {
 
         const button = document.createElement("button");
+
+        button.type = "button";
 
         button.className = "option";
 
         button.textContent =
             String.fromCharCode(65 + index) + ". " + option;
 
+
         if (userAnswers[currentQuestion] === index) {
+
             button.classList.add("selected");
+
         }
+
 
         button.addEventListener("click", function() {
 
@@ -785,6 +950,7 @@ function showQuestion() {
 
         });
 
+
         optionsContainer.appendChild(button);
 
     });
@@ -792,6 +958,7 @@ function showQuestion() {
 
     document.getElementById("previous").disabled =
         currentQuestion === 0;
+
 
     document.getElementById("next").disabled =
         currentQuestion === questions.length - 1;
@@ -862,11 +1029,13 @@ document.getElementById("submit").addEventListener("click", function() {
 
     if (!confirmSubmit) return;
 
+
     let correct = 0;
 
     let incorrect = 0;
 
     let unanswered = 0;
+
 
     const reviewContainer = document.getElementById("answer-review");
 
@@ -876,6 +1045,7 @@ document.getElementById("submit").addEventListener("click", function() {
     questions.forEach(function(question, index) {
 
         const selected = userAnswers[index];
+
 
         if (selected === null) {
 
@@ -893,14 +1063,17 @@ document.getElementById("submit").addEventListener("click", function() {
 
             incorrect++;
 
+
             const reviewItem = document.createElement("div");
 
             reviewItem.className = "review-item";
+
 
             const questionTitle = document.createElement("h3");
 
             questionTitle.textContent =
                 `Question ${index + 1}: ${question.question}`;
+
 
             const yourAnswer = document.createElement("p");
 
@@ -909,6 +1082,7 @@ document.getElementById("submit").addEventListener("click", function() {
             yourAnswer.textContent =
                 `Your answer: ${String.fromCharCode(65 + selected)}. ${question.options[selected]}`;
 
+
             const correctAnswer = document.createElement("p");
 
             correctAnswer.className = "right-answer";
@@ -916,11 +1090,13 @@ document.getElementById("submit").addEventListener("click", function() {
             correctAnswer.textContent =
                 `Correct answer: ${String.fromCharCode(65 + question.answer)}. ${question.options[question.answer]}`;
 
+
             reviewItem.appendChild(questionTitle);
 
             reviewItem.appendChild(yourAnswer);
 
             reviewItem.appendChild(correctAnswer);
+
 
             reviewContainer.appendChild(reviewItem);
 
@@ -929,28 +1105,39 @@ document.getElementById("submit").addEventListener("click", function() {
     });
 
 
+    // Hide quiz and show results.
+
     document.getElementById("quiz-container")
         .classList.add("hidden");
+
 
     document.getElementById("result-container")
         .classList.remove("hidden");
 
+
+    // Display score.
+
     document.getElementById("final-score").textContent =
         `${correct} / ${questions.length}`;
+
 
     document.getElementById("correct-count").textContent =
         `Correct answers: ${correct}`;
 
+
     document.getElementById("incorrect-count").textContent =
         `Incorrect answers: ${incorrect}`;
 
+
     document.getElementById("unanswered-count").textContent =
         `Unanswered questions: ${unanswered}`;
+
 
     document.getElementById("review-heading").textContent =
         incorrect > 0
             ? "Review Incorrect Answers"
             : "No Incorrect Answers!";
+
 
     if (incorrect === 0) {
 
@@ -972,11 +1159,14 @@ document.getElementById("restart").addEventListener("click", function() {
 
     userAnswers = new Array(questions.length).fill(null);
 
+
     document.getElementById("result-container")
         .classList.add("hidden");
 
+
     document.getElementById("quiz-container")
         .classList.remove("hidden");
+
 
     showQuestion();
 
@@ -991,25 +1181,45 @@ showQuestion();
 
 
 // ======================================
-// WELCOME POP-UP
+// WELCOME POPUP
 // ======================================
 
 const welcomeModal = document.getElementById("welcome-modal");
 
 const welcomeCloseButton = document.getElementById("welcome-close");
 
-// Check whether the visitor has already seen the welcome message
-if (sessionStorage.getItem("welcomeShown") === "true") {
 
-    welcomeModal.style.display = "none";
+// Check whether visitor has already seen welcome message.
+
+try {
+
+    if (sessionStorage.getItem("welcomeShown") === "true") {
+
+        welcomeModal.style.display = "none";
+
+    }
+
+} catch (error) {
+
+    console.warn("Session storage is unavailable.");
 
 }
 
-// Close the welcome pop-up
+
+// Close welcome popup.
+
 welcomeCloseButton.addEventListener("click", function() {
 
     welcomeModal.style.display = "none";
 
-    sessionStorage.setItem("welcomeShown", "true");
+    try {
+
+        sessionStorage.setItem("welcomeShown", "true");
+
+    } catch (error) {
+
+        console.warn("Could not save welcome popup preference.");
+
+    }
 
 });
