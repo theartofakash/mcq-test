@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Test Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <h1>MCQ Test Generator</h1>
+
+        <p class="subtitle">
+            Create and attempt your own examinations
+        </p>
+
+
+        <!-- QUESTION IMPORTER -->
+
+        <section class="import-container">
+
+            <h2>Question Bank Importer</h2>
+
+            <p>
+                Paste your questions in the format shown below.
+            </p>
+
+            <textarea
+                id="question-input"
+                placeholder="Q: Who painted Guernica?&#10;A: Salvador Dalí&#10;B: Pablo Picasso&#10;C: Henri Matisse&#10;D: Georges Braque&#10;Answer: B"
+            ></textarea>
+
+            <button id="import-button">
+                Import Questions
+            </button>
+
+            <p id="import-status" role="status"></p>
+
+        </section>
+
+
+        <!-- QUIZ SECTION -->
+
+        <section class="quiz-container" id="quiz-container">
+
+            <h2 id="test-title">MCQ Test</h2>
+
+            <p id="question-number"></p>
+
+            <h3 id="question"></h3>
+
+            <div id="options"></div>
+
+
+            <!-- NAVIGATION -->
+
+            <div class="navigation">
+
+                <button id="previous">
+                    Previous
+                </button>
+
+                <button id="skip">
+                    Skip
+                </button>
+
+                <button id="next">
+                    Next
+                </button>
+
+            </div>
+
+
+            <button id="submit">
+                Submit Test
+            </button>
+
+        </section>
+
+
+        <!-- RESULTS SECTION -->
+
+        <section id="result-container" class="hidden">
+
+            <h2>Test Completed!</h2>
+
+            <h1 id="final-score"></h1>
+
+            <p id="correct-count"></p>
+
+            <p id="incorrect-count"></p>
+
+            <p id="unanswered-count"></p>
+
+            <hr>
+
+            <!-- WRONG ANSWER REVIEW -->
+
+            <h2 id="review-heading">
+                Review Incorrect Answers
+            </h2>
+
+            <div id="answer-review"></div>
+
+
+            <!-- RESTART -->
+
+            <button id="restart">
+                Restart Test
+            </button>
+
+        </section>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
