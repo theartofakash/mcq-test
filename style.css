@@ -1,168 +1,80 @@
 /* ======================================
-   GLOBAL STYLES
+   GLOBAL STYLING
 ====================================== */
 
 * {
     box-sizing: border-box;
-    margin: 0;
-    padding: 0;
 }
 
 body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: #f2f3f7;
-    color: #222;
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    margin: 0;
     padding: 20px;
-    line-height: 1.5;
+    color: #222;
 }
-
-button,
-input,
-textarea {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-
-/* ======================================
-   MAIN APPLICATION
-====================================== */
 
 .app-container {
-    width: 100%;
     max-width: 750px;
-    margin: 0 auto;
+    margin: 30px auto;
 }
 
-.app-header {
+h1 {
     text-align: center;
-    margin: 20px 0 30px;
+    font-size: 30px;
 }
 
-.app-header h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
-    color: #20243a;
-}
-
-.app-header p {
-    color: #666;
-    font-size: 15px;
+.subtitle {
+    text-align: center;
+    color: #777;
+    margin-bottom: 30px;
 }
 
 
 /* ======================================
-   MAIN CARDS
+   MAIN CONTAINERS
 ====================================== */
 
 .import-container,
 .quiz-container,
 #result-container {
-    background: #fff;
+    background: white;
     padding: 25px;
     margin-bottom: 25px;
     border-radius: 12px;
-    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+    box-shadow: 0 3px 15px rgba(0,0,0,0.08);
 }
 
 .import-container h2,
-.quiz-container h2,
-#result-container h2 {
-    margin-bottom: 12px;
-    color: #252a40;
-    font-size: 22px;
+.quiz-container h2 {
+    margin-top: 0;
 }
 
-.section-description {
+.import-container p {
     color: #666;
-    margin-bottom: 18px;
     font-size: 14px;
 }
 
 
 /* ======================================
-   FORM ELEMENTS
+   TEXT AREAS
 ====================================== */
 
-.import-container > label {
-    display: block;
-    font-weight: bold;
-    margin: 15px 0 8px;
-}
-
-#topic-input,
-#question-input {
+textarea {
     width: 100%;
-    padding: 13px;
-    border: 1px solid #ccc;
-    border-radius: 7px;
-    outline: none;
-    background: #fff;
-    color: #222;
-}
-
-#topic-input:focus,
-#question-input:focus {
-    border-color: #5267d9;
-    box-shadow: 0 0 0 2px rgba(82, 103, 217, 0.12);
-}
-
-#question-input {
-    resize: vertical;
-    min-height: 180px;
-}
-
-
-/* ======================================
-   MANUAL IMPORT FORMAT
-====================================== */
-
-.format-example {
-    background: #f5f6fa;
-    border: 1px solid #e2e4ed;
-    border-radius: 7px;
-    padding: 12px;
-    margin: 12px 0;
-    overflow-wrap: anywhere;
-}
-
-.format-example p {
-    font-size: 13px;
-    margin: 3px 0;
-    color: #444;
-    font-family: monospace;
-}
-
-
-/* ======================================
-   DIFFICULTY OPTIONS
-====================================== */
-
-.difficulty-heading {
-    font-size: 15px;
-    margin: 18px 0 10px;
-}
-
-.difficulty-options {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-}
-
-.difficulty-options label {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
+    min-height: 150px;
+    padding: 15px;
+    font-family: Arial, sans-serif;
     font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    resize: vertical;
 }
 
-.difficulty-options input {
-    accent-color: #5267d9;
+textarea:focus {
+    outline: none;
+    border-color: #2878d0;
 }
 
 
@@ -171,82 +83,113 @@ button {
 ====================================== */
 
 button {
-    border: none;
+    cursor: pointer;
     border-radius: 7px;
-    padding: 12px 17px;
-    background: #5267d9;
-    color: white;
-    font-weight: bold;
-    transition: background 0.2s ease;
-}
-
-button:hover:not(:disabled) {
-    background: #3d50bb;
+    padding: 12px 18px;
+    font-size: 15px;
+    transition: background 0.2s;
 }
 
 button:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
     cursor: not-allowed;
 }
 
-#generate-button,
 #import-button,
-.submit-button,
-#restart {
-    width: 100%;
+#submit,
+#restart,
+#generate-button {
+    background: #222;
+    color: white;
+    border: none;
     margin-top: 15px;
 }
 
-.submit-button {
-    background: #198754;
-}
-
-.submit-button:hover:not(:disabled) {
-    background: #146c43;
-}
-
-#restart {
-    background: #20243a;
-}
-
-#restart:hover:not(:disabled) {
-    background: #343a55;
+#import-button:hover,
+#submit:hover,
+#restart:hover,
+#generate-button:hover {
+    background: #444;
 }
 
 
 /* ======================================
-   STATUS MESSAGES
+   AI GENERATOR
 ====================================== */
 
-.status-message {
-    margin-top: 12px;
-    font-size: 14px;
-    color: #444;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
+#topic-input {
+    min-height: 120px;
+}
+
+#generate-button {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#generation-status {
+    font-weight: bold;
+    margin-bottom: 0;
 }
 
 
 /* ======================================
-   QUIZ AREA
+   DIFFICULTY OPTIONS
 ====================================== */
 
-#quiz-container {
-    margin-top: 25px;
+.difficulty-options {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 15px;
 }
+
+.difficulty-options label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    cursor: pointer;
+    background: #fafafa;
+}
+
+.difficulty-options label:hover {
+    background: #f0f0f0;
+}
+
+.difficulty-options input {
+    cursor: pointer;
+}
+
+
+/* ======================================
+   IMPORT STATUS
+====================================== */
+
+#import-status {
+    font-weight: bold;
+    margin-bottom: 0;
+    white-space: pre-line;
+}
+
+
+/* ======================================
+   QUESTION DISPLAY
+====================================== */
 
 #question-number {
     color: #777;
     font-size: 14px;
-    margin: 15px 0;
+    text-align: center;
 }
 
 #question {
-    font-size: 20px;
-    line-height: 1.5;
-    margin-bottom: 22px;
-    color: #222;
-    overflow-wrap: anywhere;
+    font-size: 22px;
+    margin: 25px 0;
 }
 
 
@@ -254,131 +197,99 @@ button:disabled {
    ANSWER OPTIONS
 ====================================== */
 
-#options {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-}
-
 .option {
+    display: block;
     width: 100%;
-    text-align: left;
-    background: #f4f5f9;
-    color: #222;
-    border: 1px solid #ddd;
-    padding: 14px;
+    padding: 15px;
+    margin: 10px 0;
+    background: white;
+    border: 1px solid #ccc;
     border-radius: 8px;
-    font-weight: normal;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
+    cursor: pointer;
+    text-align: left;
+    font-size: 16px;
 }
 
-.option:hover:not(:disabled) {
-    background: #e9ecfa;
-    border-color: #5267d9;
-    color: #222;
+.option:hover {
+    background: #f5f5f5;
 }
 
 .option.selected {
-    background: #e2e7ff;
-    border: 2px solid #5267d9;
-    color: #263b9c;
-    font-weight: bold;
+    background: #dcecff;
+    border: 2px solid #2878d0;
 }
 
 
 /* ======================================
-   QUIZ NAVIGATION
+   NAVIGATION
 ====================================== */
 
-.navigation-buttons {
+.navigation {
     display: flex;
+    justify-content: space-between;
     gap: 10px;
     margin-top: 25px;
 }
 
-.navigation-buttons button {
-    flex: 1;
-}
-
-#skip {
-    background: #777;
-}
-
-#skip:hover:not(:disabled) {
-    background: #555;
+.navigation button {
+    background: #eee;
+    border: 1px solid #ccc;
 }
 
 
 /* ======================================
-   RESULTS
+   SUBMIT BUTTON
+====================================== */
+
+#submit {
+    display: block;
+    margin: 25px auto 0;
+}
+
+
+/* ======================================
+   RESULTS SECTION
 ====================================== */
 
 #result-container {
-    margin-top: 25px;
-}
-
-.score-box {
-    background: #f2f4ff;
-    border-radius: 10px;
-    padding: 22px;
     text-align: center;
-    margin: 20px 0;
 }
 
-.score-box p {
-    color: #555;
-    font-size: 15px;
+#final-score {
+    font-size: 42px;
+    color: #2878d0;
 }
 
-.score-box h1 {
-    font-size: 38px;
-    color: #364fc7;
-    margin-top: 5px;
-}
 
-.result-statistics {
-    background: #f8f8fa;
-    padding: 15px;
-    border-radius: 8px;
-    margin-bottom: 25px;
-}
+/* ======================================
+   ANSWER REVIEW
+====================================== */
 
-.result-statistics p {
-    margin: 7px 0;
-    font-size: 15px;
-}
-
-#review-heading {
+#answer-review {
+    text-align: left;
     margin-top: 20px;
 }
 
 .review-item {
-    border: 1px solid #e1e1e1;
-    padding: 15px;
+    background: #f7f7f7;
+    border: 1px solid #ddd;
     border-radius: 8px;
-    margin: 12px 0;
+    padding: 16px;
+    margin-bottom: 15px;
 }
 
 .review-item h3 {
     font-size: 16px;
-    margin-bottom: 12px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
-
-.review-item p {
-    font-size: 14px;
-    margin: 7px 0;
-    overflow-wrap: anywhere;
+    margin-top: 0;
 }
 
 .wrong-answer {
-    color: #c62828;
+    color: #d93025;
+    font-weight: bold;
 }
 
 .right-answer {
-    color: #168044;
+    color: #188038;
     font-weight: bold;
 }
 
@@ -388,83 +299,7 @@ button:disabled {
 ====================================== */
 
 .hidden {
-    display: none !important;
-}
-
-
-/* ======================================
-   FOOTER
-====================================== */
-
-.app-footer {
-    text-align: center;
-    padding: 20px 10px;
-    color: #777;
-    font-size: 13px;
-}
-
-.app-footer a,
-.welcome-content a {
-    color: #5267d9;
-    text-decoration: none;
-    font-weight: bold;
-}
-
-.app-footer a:hover,
-.welcome-content a:hover {
-    text-decoration: underline;
-}
-
-
-/* ======================================
-   WELCOME POPUP
-====================================== */
-
-.welcome-modal {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background: rgba(0, 0, 0, 0.65);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    overflow-y: auto;
-}
-
-.welcome-content {
-    background: #fff;
-    width: 100%;
-    max-width: 550px;
-    max-height: 90vh;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: 30px;
-    border-radius: 12px;
-    text-align: center;
-}
-
-.welcome-content h2 {
-    color: #252a40;
-    font-size: 24px;
-    margin-bottom: 15px;
-}
-
-.welcome-content p {
-    color: #555;
-    font-size: 15px;
-    margin: 12px 0;
-}
-
-.welcome-content a {
-    display: inline-block;
-    margin: 5px 0 15px;
-}
-
-#welcome-close {
-    display: block;
-    width: 100%;
-    margin-top: 15px;
+    display: none;
 }
 
 
@@ -472,65 +307,34 @@ button:disabled {
    MOBILE RESPONSIVENESS
 ====================================== */
 
-@media (max-width: 600px) {
+@media (max-width: 500px) {
 
     body {
-        padding: 12px;
-    }
-
-    .app-header {
-        margin: 15px 0 22px;
-    }
-
-    .app-header h1 {
-        font-size: 25px;
+        padding: 10px;
     }
 
     .import-container,
     .quiz-container,
     #result-container {
         padding: 18px;
-        margin-bottom: 18px;
-    }
-
-    .import-container h2,
-    .quiz-container h2,
-    #result-container h2 {
-        font-size: 19px;
-    }
-
-    #question {
-        font-size: 18px;
     }
 
     .difficulty-options {
         flex-direction: column;
-        gap: 12px;
+        gap: 8px;
     }
 
-    .navigation-buttons {
-        gap: 7px;
+    .difficulty-options label {
+        width: 100%;
     }
 
-    .navigation-buttons button {
-        padding: 11px 8px;
+    .navigation button {
+        padding: 10px;
         font-size: 13px;
     }
 
-    .welcome-content {
-        padding: 22px;
-    }
-
-    .welcome-content h2 {
-        font-size: 21px;
-    }
-
-}
-
-@media (max-width: 350px) {
-
-    .navigation-buttons {
-        flex-direction: column;
+    #question {
+        font-size: 19px;
     }
 
 }
