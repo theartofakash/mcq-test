@@ -1,32 +1,9 @@
+
 // ======================================
-// DEFAULT QUESTION BANK
+// QUESTION BANK
 // ======================================
 
-let questions = [
-
-    {
-        question: "Who painted Guernica?",
-        options: [
-            "Salvador Dalí",
-            "Pablo Picasso",
-            "Henri Matisse",
-            "Georges Braque"
-        ],
-        answer: 1
-    },
-
-    {
-        question: "Who painted The Starry Night?",
-        options: [
-            "Claude Monet",
-            "Paul Cézanne",
-            "Vincent van Gogh",
-            "Paul Gauguin"
-        ],
-        answer: 2
-    }
-
-];
+let questions = [];
 
 
 // ======================================
@@ -35,7 +12,55 @@ let questions = [
 
 let currentQuestion = 0;
 
-let userAnswers = new Array(questions.length).fill(null);
+let userAnswers = [];
+
+
+// ======================================
+// RANDOMIZE QUESTIONS AND OPTIONS
+// ======================================
+
+function shuffleArray(array) {
+
+    const shuffled = [...array];
+
+    for (let i = shuffled.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+
+    }
+
+    return shuffled;
+
+}
+
+
+function randomizeQuestions(questionBank) {
+
+    const randomized = questionBank.map(function(question) {
+
+        const correctOption = question.options[question.answer];
+
+        const shuffledOptions = shuffleArray(question.options);
+
+        const newAnswer = shuffledOptions.indexOf(correctOption);
+
+        return {
+
+            question: question.question,
+
+            options: shuffledOptions,
+
+            answer: newAnswer
+
+        };
+
+    });
+
+    return shuffleArray(randomized);
+
+}
 
 
 // ======================================
@@ -47,9 +72,9 @@ document.getElementById("generate-button")
 
         const topic = document.getElementById("topic-input").value.trim();
 
-        const difficulty = document.querySelector(
+        const difficultyInput = document.querySelector(
             'input[name="difficulty"]:checked'
-        ).value;
+        );
 
         const status = document.getElementById("generation-status");
 
@@ -61,13 +86,22 @@ document.getElementById("generate-button")
 
         }
 
+        if (!difficultyInput) {
+
+            status.textContent = "Please select a difficulty.";
+
+            return;
+
+        }
+
+        const difficulty = difficultyInput.value;
+
         status.textContent =
             "Topic: " + topic +
             " | Difficulty: " + difficulty +
             " | AI service is not connected yet.";
 
         // AI BACKEND CONNECTION WILL BE ADDED HERE.
-
 
     });
 
@@ -226,7 +260,7 @@ function importQuestions() {
     }
 
 
-    questions = importedQuestions;
+    questions = randomizeQuestions(importedQuestions);
 
     currentQuestion = 0;
 
@@ -241,7 +275,7 @@ function importQuestions() {
     showQuestion();
 
     status.textContent =
-        `Successfully imported ${questions.length} questions!`;
+        `Successfully imported and randomized ${questions.length} questions!`;
 
 }
 
@@ -482,11 +516,7 @@ document.getElementById("restart").addEventListener("click", function() {
 
     userAnswers = new Array(questions.length).fill(null);
 
-    document.getElementById("result-container")
-        .classList.add("hidden");
-
-    document.getElementById("quiz-container")
-        .classList.remove("hidden");
+    questions = shuffleArray(questions);
 
     showQuestion();
 
@@ -494,7 +524,71 @@ document.getElementById("restart").addEventListener("click", function() {
 
 
 // ======================================
+// LOAD QUESTIONS FROM JSON
+// ======================================
+
+async function loadQuestionBank() {
+
+    const status = document.getElementById("generation-status");
+
+    try {
+
+        status.textContent = "Loading questions...";
+
+        const response = await fetch("./questions.json");
+
+        if (!response.ok) {
+
+            throw new Error("Could not load questions.json");
+
+        }
+
+        const data = await response.json();
+
+        if (
+            !Array.isArray(data) ||
+            data.length === 0 ||
+            !data.every(q =>
+                typeof q.question === "string" &&
+                Array.isArray(q.options) &&
+                q.options.length === 4 &&
+                Number.isInteger(q.answer) &&
+                q.answer >= 0 &&
+                q.answer <= 3
+            )
+        ) {
+
+            throw new Error("Invalid question bank format");
+
+        }
+
+        questions = randomizeQuestions(data);
+
+        currentQuestion = 0;
+
+        userAnswers = new Array(questions.length).fill(null);
+
+        showQuestion();
+
+        status.textContent =
+            `Successfully loaded ${questions.length} randomized questions!`;
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        status.textContent =
+            "Unable to load questions. Please refresh the page.";
+
+    }
+
+}
+
+
+// ======================================
 // START APPLICATION
 // ======================================
 
-showQuestion();
+loadQuestionBank();
