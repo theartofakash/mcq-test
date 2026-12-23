@@ -103,7 +103,7 @@ document.getElementById("generate-button")
         button.disabled = true;
 
         status.textContent =
-            "Generating and verifying 20 questions. Please wait...";
+            "Generating and verifying 50 questions. Please wait...";
 
 
         try {
@@ -201,6 +201,12 @@ document.getElementById("generate-button")
             userAnswers = new Array(questions.length).fill(null);
 
 
+            // UPDATE TEST TITLE
+
+            document.getElementById("test-title").textContent =
+                `AI Generated Test - ${topic}`;
+
+
             // SHOW NEW QUIZ
 
             document.getElementById("result-container")
@@ -213,7 +219,7 @@ document.getElementById("generate-button")
 
 
             status.textContent =
-                `Successfully generated 20 questions on "${topic}"!`;
+                `Successfully generated ${questions.length} questions on "${topic}"!`;
 
 
         }
@@ -224,6 +230,150 @@ document.getElementById("generate-button")
 
             status.textContent =
                 "Generation failed: " + error.message;
+
+        }
+
+        finally {
+
+            button.disabled = false;
+
+        }
+
+    });
+
+
+// ======================================
+// RENAISSANCE QUESTION BANK
+// ======================================
+
+document.getElementById("start-bank-test")
+    .addEventListener("click", async function() {
+
+        const button = this;
+
+        const status = document.getElementById("bank-status");
+
+        const topic = document.getElementById("bank-select").value;
+
+        const difficultyInput = document.querySelector(
+            'input[name="bank-difficulty"]:checked'
+        );
+
+        if (!difficultyInput) {
+
+            status.textContent = "Please select a difficulty.";
+
+            return;
+
+        }
+
+        if (button.disabled) return;
+
+        button.disabled = true;
+
+        status.textContent = "Loading question bank...";
+
+        try {
+
+            // LOAD SELECTED TOPIC
+
+            const response = await fetch(`./${topic}.json`);
+
+            if (!response.ok) {
+
+                throw new Error("Could not load question bank.");
+
+            }
+
+            const data = await response.json();
+
+
+            // SELECT DIFFICULTY
+
+            const difficulty = difficultyInput.value;
+
+            const selectedQuestions = data[difficulty];
+
+
+            // VALIDATE QUESTION BANK
+
+            if (
+                !Array.isArray(selectedQuestions) ||
+                selectedQuestions.length === 0
+            ) {
+
+                throw new Error(
+                    "No questions found for this difficulty."
+                );
+
+            }
+
+
+            // VALIDATE QUESTION FORMAT
+
+            const validQuestions = selectedQuestions.every(function(q) {
+
+                return (
+                    typeof q.question === "string" &&
+                    q.question.trim() !== "" &&
+                    Array.isArray(q.options) &&
+                    q.options.length === 4 &&
+                    q.options.every(option =>
+                        typeof option === "string" &&
+                        option.trim() !== ""
+                    ) &&
+                    Number.isInteger(q.answer) &&
+                    q.answer >= 0 &&
+                    q.answer <= 3
+                );
+
+            });
+
+
+            if (!validQuestions) {
+
+                throw new Error("Invalid question format.");
+
+            }
+
+
+            // RANDOMIZE QUESTIONS AND OPTIONS
+
+            questions = randomizeQuestions(selectedQuestions);
+
+            currentQuestion = 0;
+
+            userAnswers = new Array(questions.length).fill(null);
+
+
+            // UPDATE TEST TITLE
+
+            document.getElementById("test-title").textContent =
+                `${data.topic} - ${difficulty.toUpperCase()}`;
+
+
+            // SHOW QUIZ
+
+            document.getElementById("result-container")
+                .classList.add("hidden");
+
+            document.getElementById("quiz-container")
+                .classList.remove("hidden");
+
+            showQuestion();
+
+
+            status.textContent =
+                `Successfully loaded ${questions.length} ${difficulty} questions!`;
+
+        }
+
+        catch (error) {
+
+            console.error("Question Bank Error:", error);
+
+            status.textContent =
+                "Unable to load questions: " + error.message;
 
         }
 
@@ -401,6 +551,9 @@ function importQuestions() {
 
     document.getElementById("quiz-container")
         .classList.remove("hidden");
+
+    document.getElementById("test-title").textContent =
+        "Manually Imported Test";
 
     showQuestion();
 
@@ -697,6 +850,9 @@ async function loadQuestionBank() {
         currentQuestion = 0;
 
         userAnswers = new Array(questions.length).fill(null);
+
+        document.getElementById("test-title").textContent =
+            "MCQ Test";
 
         showQuestion();
 
