@@ -4,7 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>MCQ Test Generator</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -19,11 +21,69 @@
         </p>
 
 
-        <!-- QUESTION IMPORTER -->
+        <!-- AI QUESTION GENERATOR -->
 
         <section class="import-container">
 
-            <h2>Question Bank Importer</h2>
+            <h2>AI Question Generator</h2>
+
+            <p>
+                Enter a topic and generate 50 MCQs automatically.
+            </p>
+
+            <textarea
+                id="topic-input"
+                placeholder="Enter your topic or prompt here..."
+            ></textarea>
+
+            <h3>Select Difficulty</h3>
+
+            <div class="difficulty-options">
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Medium"
+                        checked
+                    >
+                    Medium
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Hard"
+                    >
+                    Hard
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="difficulty"
+                        value="Super Hard"
+                    >
+                    Super Hard
+                </label>
+
+            </div>
+
+            <button id="generate-button">
+                Generate 50 MCQs
+            </button>
+
+            <p id="generation-status" role="status"></p>
+
+        </section>
+
+
+        <!-- MANUAL QUESTION IMPORTER -->
+
+        <section class="import-container">
+
+            <h2>Manual Question Importer</h2>
 
             <p>
                 Paste your questions in the format shown below.
@@ -31,7 +91,12 @@
 
             <textarea
                 id="question-input"
-                placeholder="Q: Who painted Guernica?&#10;A: Salvador Dalí&#10;B: Pablo Picasso&#10;C: Henri Matisse&#10;D: Georges Braque&#10;Answer: B"
+                placeholder="Q: Who painted Guernica?
+A: Salvador Dalí
+B: Pablo Picasso
+C: Henri Matisse
+D: Georges Braque
+Answer: B"
             ></textarea>
 
             <button id="import-button">
@@ -97,6 +162,7 @@
             <p id="unanswered-count"></p>
 
             <hr>
+
 
             <!-- WRONG ANSWER REVIEW -->
 
