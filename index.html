@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -79,6 +80,60 @@
         </section>
 
 
+        <!-- QUESTION BANK SELECTION -->
+
+        <section class="import-container">
+
+            <h2>Question Bank</h2>
+
+            <p>
+                Select a topic and difficulty to begin your test.
+            </p>
+
+            <h3>Select Topic</h3>
+
+            <select id="bank-select">
+
+                <option value="renaissance">
+                    Renaissance
+                </option>
+
+            </select>
+
+            <h3>Select Difficulty</h3>
+
+            <div class="difficulty-options">
+
+                <label>
+                    <input
+                        type="radio"
+                        name="bank-difficulty"
+                        value="easy"
+                        checked
+                    >
+                    Easy
+                </label>
+
+                <label>
+                    <input
+                        type="radio"
+                        name="bank-difficulty"
+                        value="hard"
+                    >
+                    Hard
+                </label>
+
+            </div>
+
+            <button id="start-bank-test">
+                Start Test
+            </button>
+
+            <p id="bank-status" role="status"></p>
+
+        </section>
+
+
         <!-- MANUAL QUESTION IMPORTER -->
 
         <section class="import-container">
@@ -92,7 +147,7 @@
             <textarea
                 id="question-input"
                 placeholder="Q: Who painted Guernica?
-A: Salvador DalÃ­
+A: Salvador Dalí
 B: Pablo Picasso
 C: Henri Matisse
 D: Georges Braque
