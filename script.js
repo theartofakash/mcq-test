@@ -828,3 +828,27 @@ document.getElementById("restart").addEventListener("click", function() {
 // ======================================
 
 showQuestion();
+
+// ======================================
+// WELCOME POP-UP
+// ======================================
+
+const welcomeModal = document.getElementById("welcome-modal");
+
+const welcomeCloseButton = document.getElementById("welcome-close");
+
+// Check whether the visitor has already seen the welcome message
+if (sessionStorage.getItem("welcomeShown") === "true") {
+
+    welcomeModal.style.display = "none";
+
+}
+
+// Close the welcome pop-up
+welcomeCloseButton.addEventListener("click", function() {
+
+    welcomeModal.style.display = "none";
+
+    sessionStorage.setItem("welcomeShown", "true");
+
+});
