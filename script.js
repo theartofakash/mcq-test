@@ -1,9 +1,17 @@
-
 // ======================================
-// QUESTION BANK
+// GLOBAL QUESTION BANK
 // ======================================
 
 let questions = [];
+
+let basicQuestions = [];
+
+let renaissanceQuestions = {
+    easy: [],
+    hard: []
+};
+
+let questionBanksLoaded = false;
 
 
 // ======================================
@@ -16,7 +24,8 @@ let userAnswers = [];
 
 
 // ======================================
-// RANDOMIZE QUESTIONS AND OPTIONS
+// RANDOMIZE ARRAY
+// Fisher-Yates Shuffle
 // ======================================
 
 function shuffleArray(array) {
@@ -27,7 +36,8 @@ function shuffleArray(array) {
 
         const j = Math.floor(Math.random() * (i + 1));
 
-        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        [shuffled[i], shuffled[j]] =
+            [shuffled[j], shuffled[i]];
 
     }
 
@@ -36,19 +46,24 @@ function shuffleArray(array) {
 }
 
 
+// ======================================
+// RANDOMIZE QUESTIONS AND OPTIONS
+// ======================================
+
 function randomizeQuestions(questionBank) {
 
-    const randomized = questionBank.map(function(question) {
+    const randomized = questionBank.map(function(q) {
 
-        const correctOption = question.options[question.answer];
+        const correctOption = q.options[q.answer];
 
-        const shuffledOptions = shuffleArray(question.options);
+        const shuffledOptions = shuffleArray(q.options);
 
-        const newAnswer = shuffledOptions.indexOf(correctOption);
+        const newAnswer =
+            shuffledOptions.indexOf(correctOption);
 
         return {
 
-            question: question.question,
+            question: q.question,
 
             options: shuffledOptions,
 
@@ -64,60 +79,507 @@ function randomizeQuestions(questionBank) {
 
 
 // ======================================
+// VALIDATE QUESTION FORMAT
+// ======================================
+
+function validateQuestions(questionBank) {
+
+    return (
+        Array.isArray(questionBank) &&
+        questionBank.length > 0 &&
+        questionBank.every(function(q) {
+
+            return (
+                typeof q.question === "string" &&
+                q.question.trim() !== "" &&
+                Array.isArray(q.options) &&
+                q.options.length === 4 &&
+                q.options.every(function(option) {
+
+                    return (
+                        typeof option === "string" &&
+                        option.trim() !== ""
+                    );
+
+                }) &&
+                Number.isInteger(q.answer) &&
+                q.answer >= 0 &&
+                q.answer <= 3
+            );
+
+        })
+    );
+
+}
+
+
+// ======================================
+// LOAD BOTH JSON QUESTION BANKS
+// ======================================
+
+async function loadQuestionBanks() {
+
+    const status =
+        document.getElementById("bank-status");
+
+    try {
+
+        status.textContent =
+            "Loading question banks...";
+
+
+        // LOAD BOTH FILES SIMULTANEOUSLY
+
+        const responses = await Promise.all([
+
+            fetch("./questions.json"),
+
+            fetch("./renaissance.json")
+
+        ]);
+
+
+        // CHECK BASIC QUESTION FILE
+
+        if (!responses[0].ok) {
+
+            throw new Error(
+                "Could not load questions.json"
+            );
+
+        }
+
+
+        // CHECK RENAISSANCE FILE
+
+        if (!responses[1].ok) {
+
+            throw new Error(
+                "Could not load renaissance.json"
+            );
+
+        }
+
+
+        // READ BOTH JSON FILES
+
+        const basicData =
+            await responses[0].json();
+
+        const renaissanceData =
+            await responses[1].json();
+
+
+        // VALIDATE BASIC QUESTIONS
+
+        if (!validateQuestions(basicData)) {
+
+            throw new Error(
+                "Invalid basic question bank."
+            );
+
+        }
+
+
+        // VALIDATE RENAISSANCE QUESTIONS
+
+        if (
+            !validateQuestions(
+                renaissanceData.easy
+            ) ||
+            !validateQuestions(
+                renaissanceData.hard
+            )
+        ) {
+
+            throw new Error(
+                "Invalid Renaissance question bank."
+            );
+
+        }
+
+
+        // STORE BASIC QUESTIONS
+
+        basicQuestions = basicData;
+
+
+        // STORE RENAISSANCE QUESTIONS
+
+        renaissanceQuestions = {
+
+            easy: renaissanceData.easy,
+
+            hard: renaissanceData.hard
+
+        };
+
+
+        questionBanksLoaded = true;
+
+
+        // MERGE ALL QUESTION BANKS
+
+        const combinedQuestions = [
+
+            ...basicQuestions,
+
+            ...renaissanceQuestions.easy,
+
+            ...renaissanceQuestions.hard
+
+        ];
+
+
+        // AUTOMATICALLY START RANDOMIZED TEST
+
+        startQuiz(
+
+            combinedQuestions,
+
+            "All Question Banks"
+
+        );
+
+
+        status.textContent =
+
+            `Successfully loaded ${combinedQuestions.length} questions!`;
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Question Bank Error:",
+            error
+        );
+
+        status.textContent =
+
+            "Unable to load questions: " +
+            error.message;
+
+    }
+
+}
+
+
+// ======================================
+// START QUIZ
+// ======================================
+
+function startQuiz(questionBank, title) {
+
+    if (!validateQuestions(questionBank)) {
+
+        alert("No valid questions available.");
+
+        return;
+
+    }
+
+
+    // RANDOMIZE QUESTIONS AND OPTIONS
+
+    questions = randomizeQuestions(questionBank);
+
+
+    // RESET QUIZ VARIABLES
+
+    currentQuestion = 0;
+
+    userAnswers =
+        new Array(questions.length).fill(null);
+
+
+    // UPDATE TEST TITLE
+
+    document.getElementById("test-title")
+        .textContent = title;
+
+
+    // HIDE RESULTS
+
+    document.getElementById("result-container")
+        .hidden = true;
+
+
+    // SHOW QUIZ
+
+    document.getElementById("quiz-container")
+        .hidden = false;
+
+
+    // DISPLAY FIRST QUESTION
+
+    showQuestion();
+
+}
+
+
+// ======================================
+// TOPIC SELECTION INTERFACE
+// ======================================
+
+document.getElementById("bank-select")
+
+    .addEventListener("change", function() {
+
+        const topic = this.value;
+
+        const difficultyHeading =
+            document.getElementById(
+                "bank-difficulty-heading"
+            );
+
+        const difficultyOptions =
+            document.getElementById(
+                "bank-difficulty-options"
+            );
+
+
+        // SHOW DIFFICULTY ONLY FOR RENAISSANCE
+
+        if (topic === "renaissance") {
+
+            difficultyHeading.hidden = false;
+
+            difficultyOptions.hidden = false;
+
+        }
+
+        else {
+
+            difficultyHeading.hidden = true;
+
+            difficultyOptions.hidden = true;
+
+        }
+
+    });
+
+
+// ======================================
+// START SELECTED QUESTION BANK
+// ======================================
+
+document.getElementById("start-bank-test")
+
+    .addEventListener("click", function() {
+
+        const status =
+            document.getElementById("bank-status");
+
+        const topic =
+            document.getElementById("bank-select")
+                .value;
+
+
+        if (!questionBanksLoaded) {
+
+            status.textContent =
+                "Question banks are still loading.";
+
+            return;
+
+        }
+
+
+        // ==================================
+        // ALL TOPICS
+        // ==================================
+
+        if (topic === "all") {
+
+            const combinedQuestions = [
+
+                ...basicQuestions,
+
+                ...renaissanceQuestions.easy,
+
+                ...renaissanceQuestions.hard
+
+            ];
+
+            startQuiz(
+
+                combinedQuestions,
+
+                "All Question Banks"
+
+            );
+
+            status.textContent =
+
+                `Loaded ${combinedQuestions.length} randomized questions.`;
+
+            return;
+
+        }
+
+
+        // ==================================
+        // BASIC QUESTIONS
+        // ==================================
+
+        if (topic === "questions") {
+
+            startQuiz(
+
+                basicQuestions,
+
+                "Basic Questions"
+
+            );
+
+            status.textContent =
+
+                `Loaded ${basicQuestions.length} randomized basic questions.`;
+
+            return;
+
+        }
+
+
+        // ==================================
+        // RENAISSANCE QUESTIONS
+        // ==================================
+
+        if (topic === "renaissance") {
+
+            const difficultyInput =
+
+                document.querySelector(
+
+                    'input[name="bank-difficulty"]:checked'
+
+                );
+
+
+            if (!difficultyInput) {
+
+                status.textContent =
+                    "Please select a difficulty.";
+
+                return;
+
+            }
+
+
+            const difficulty =
+                difficultyInput.value;
+
+
+            // SELECT EASY OR HARD ARRAY
+
+            const selectedQuestions =
+
+                renaissanceQuestions[difficulty];
+
+
+            if (!validateQuestions(selectedQuestions)) {
+
+                status.textContent =
+                    "No questions found.";
+
+                return;
+
+            }
+
+
+            startQuiz(
+
+                selectedQuestions,
+
+                `Renaissance - ${difficulty.toUpperCase()}`
+
+            );
+
+
+            status.textContent =
+
+                `Loaded ${selectedQuestions.length} ${difficulty} questions in randomized order.`;
+
+        }
+
+    });
+
+
+// ======================================
 // AI QUESTION GENERATOR
 // ======================================
 
 document.getElementById("generate-button")
+
     .addEventListener("click", async function() {
 
         const button = this;
 
-        const topic = document.getElementById("topic-input").value.trim();
+        const topic =
+            document.getElementById("topic-input")
+                .value.trim();
 
-        const difficultyInput = document.querySelector(
-            'input[name="difficulty"]:checked'
-        );
+        const difficultyInput =
 
-        const status = document.getElementById("generation-status");
+            document.querySelector(
+
+                'input[name="difficulty"]:checked'
+
+            );
+
+        const status =
+            document.getElementById("generation-status");
+
 
         if (topic === "") {
 
-            status.textContent = "Please enter a topic first.";
+            status.textContent =
+                "Please enter a topic first.";
 
             return;
 
         }
+
 
         if (!difficultyInput) {
 
-            status.textContent = "Please select a difficulty.";
+            status.textContent =
+                "Please select a difficulty.";
 
             return;
 
         }
 
-        const difficulty = difficultyInput.value;
 
-        if (button.disabled) return;
+        const difficulty =
+            difficultyInput.value;
+
 
         button.disabled = true;
 
         status.textContent =
-            "Generating and verifying 50 questions. Please wait...";
+            "Generating and verifying 20 questions. Please wait...";
 
 
         try {
 
+
             // CONNECT TO CLOUDFLARE WORKER
 
             const response = await fetch(
+
                 "https://mcq-generator-api.alwaysakash-art.workers.dev",
+
                 {
 
                     method: "POST",
 
                     headers: {
-                        "Content-Type": "application/json"
+
+                        "Content-Type":
+                            "application/json"
+
                     },
 
                     body: JSON.stringify({
@@ -129,6 +591,7 @@ document.getElementById("generate-button")
                     })
 
                 }
+
             );
 
 
@@ -137,12 +600,15 @@ document.getElementById("generate-button")
             const data = await response.json();
 
 
-            // CHECK FOR ERRORS
+            // CHECK FOR BACKEND ERRORS
 
             if (!response.ok || !data.success) {
 
                 throw new Error(
-                    data.error || "AI question generation failed."
+
+                    data.error ||
+                    "AI question generation failed."
+
                 );
 
             }
@@ -156,7 +622,9 @@ document.getElementById("generate-button")
             ) {
 
                 throw new Error(
+
                     "The backend did not return exactly 20 questions."
+
                 );
 
             }
@@ -164,72 +632,46 @@ document.getElementById("generate-button")
 
             // VALIDATE QUESTION FORMAT
 
-            const validQuestions = data.questions.every(function(q) {
-
-                return (
-                    typeof q.question === "string" &&
-                    q.question.trim() !== "" &&
-                    Array.isArray(q.options) &&
-                    q.options.length === 4 &&
-                    q.options.every(option =>
-                        typeof option === "string" &&
-                        option.trim() !== ""
-                    ) &&
-                    Number.isInteger(q.answer) &&
-                    q.answer >= 0 &&
-                    q.answer <= 3
-                );
-
-            });
-
-
-            if (!validQuestions) {
+            if (!validateQuestions(data.questions)) {
 
                 throw new Error(
+
                     "The backend returned incorrectly formatted questions."
+
                 );
 
             }
 
 
-            // RANDOMIZE QUESTIONS AND OPTIONS
+            // START GENERATED QUIZ
 
-            questions = randomizeQuestions(data.questions);
+            startQuiz(
 
-            currentQuestion = 0;
+                data.questions,
 
-            userAnswers = new Array(questions.length).fill(null);
+                `AI Generated Test - ${topic}`
 
-
-            // UPDATE TEST TITLE
-
-            document.getElementById("test-title").textContent =
-                `AI Generated Test - ${topic}`;
-
-
-            // SHOW NEW QUIZ
-
-            document.getElementById("result-container")
-                .classList.add("hidden");
-
-            document.getElementById("quiz-container")
-                .classList.remove("hidden");
-
-            showQuestion();
+            );
 
 
             status.textContent =
-                `Successfully generated ${questions.length} questions on "${topic}"!`;
+
+                `Successfully generated ${data.questions.length} questions on "${topic}"!`;
 
 
         }
 
         catch (error) {
 
-            console.error("AI Generation Error:", error);
+            console.error(
+                "AI Generation Error:",
+                error
+            );
 
             status.textContent =
-                "Generation failed: " + error.message;
+
+                "Generation failed: " +
+                error.message;
 
         }
 
@@ -243,178 +685,45 @@ document.getElementById("generate-button")
 
 
 // ======================================
-// RENAISSANCE QUESTION BANK
-// ======================================
-
-document.getElementById("start-bank-test")
-    .addEventListener("click", async function() {
-
-        const button = this;
-
-        const status = document.getElementById("bank-status");
-
-        const topic = document.getElementById("bank-select").value;
-
-        const difficultyInput = document.querySelector(
-            'input[name="bank-difficulty"]:checked'
-        );
-
-        if (!difficultyInput) {
-
-            status.textContent = "Please select a difficulty.";
-
-            return;
-
-        }
-
-        if (button.disabled) return;
-
-        button.disabled = true;
-
-        status.textContent = "Loading question bank...";
-
-        try {
-
-            // LOAD SELECTED TOPIC
-
-            const response = await fetch(`./${topic}.json`);
-
-            if (!response.ok) {
-
-                throw new Error("Could not load question bank.");
-
-            }
-
-            const data = await response.json();
-
-
-            // SELECT DIFFICULTY
-
-            const difficulty = difficultyInput.value;
-
-            const selectedQuestions = data[difficulty];
-
-
-            // VALIDATE QUESTION BANK
-
-            if (
-                !Array.isArray(selectedQuestions) ||
-                selectedQuestions.length === 0
-            ) {
-
-                throw new Error(
-                    "No questions found for this difficulty."
-                );
-
-            }
-
-
-            // VALIDATE QUESTION FORMAT
-
-            const validQuestions = selectedQuestions.every(function(q) {
-
-                return (
-                    typeof q.question === "string" &&
-                    q.question.trim() !== "" &&
-                    Array.isArray(q.options) &&
-                    q.options.length === 4 &&
-                    q.options.every(option =>
-                        typeof option === "string" &&
-                        option.trim() !== ""
-                    ) &&
-                    Number.isInteger(q.answer) &&
-                    q.answer >= 0 &&
-                    q.answer <= 3
-                );
-
-            });
-
-
-            if (!validQuestions) {
-
-                throw new Error("Invalid question format.");
-
-            }
-
-
-            // RANDOMIZE QUESTIONS AND OPTIONS
-
-            questions = randomizeQuestions(selectedQuestions);
-
-            currentQuestion = 0;
-
-            userAnswers = new Array(questions.length).fill(null);
-
-
-            // UPDATE TEST TITLE
-
-            document.getElementById("test-title").textContent =
-                `${data.topic} - ${difficulty.toUpperCase()}`;
-
-
-            // SHOW QUIZ
-
-            document.getElementById("result-container")
-                .classList.add("hidden");
-
-            document.getElementById("quiz-container")
-                .classList.remove("hidden");
-
-            showQuestion();
-
-
-            status.textContent =
-                `Successfully loaded ${questions.length} ${difficulty} questions!`;
-
-        }
-
-        catch (error) {
-
-            console.error("Question Bank Error:", error);
-
-            status.textContent =
-                "Unable to load questions: " + error.message;
-
-        }
-
-        finally {
-
-            button.disabled = false;
-
-        }
-
-    });
-
-
-// ======================================
-// QUESTION IMPORTER
+// MANUAL QUESTION IMPORTER
 // ======================================
 
 function importQuestions() {
 
-    const input = document.getElementById("question-input").value;
+    const input =
+        document.getElementById("question-input")
+            .value;
 
-    const status = document.getElementById("import-status");
+    const status =
+        document.getElementById("import-status");
+
 
     if (input.trim() === "") {
 
-        status.textContent = "Please paste your questions first.";
+        status.textContent =
+            "Please paste your questions first.";
 
         return;
 
     }
 
-    const blocks = input.trim().split(/\n\s*\n/);
+
+    const blocks =
+        input.trim().split(/\n\s*\n/);
 
     const importedQuestions = [];
 
     const errors = [];
 
+
     blocks.forEach(function(block, index) {
 
         const lines = block.split("\n")
+
             .map(line => line.trim())
+
             .filter(line => line !== "");
+
 
         let question = "";
 
@@ -422,30 +731,44 @@ function importQuestions() {
 
         let answer = null;
 
+
         lines.forEach(function(line) {
 
-            const match = line.match(/^([QABCD]|ANSWER)\s*:\s*(.*)$/i);
+            const match = line.match(
+
+                /^([QABCD]|ANSWER)\s*:\s*(.*)$/i
+
+            );
+
 
             if (!match) {
 
                 errors.push(
+
                     `Question ${index + 1}: Invalid line "${line}".`
+
                 );
 
                 return;
 
             }
 
-            const label = match[1].toUpperCase();
 
-            const value = match[2].trim();
+            const label =
+                match[1].toUpperCase();
+
+            const value =
+                match[2].trim();
+
 
             if (label === "Q") {
 
                 if (question !== "") {
 
                     errors.push(
+
                         `Question ${index + 1}: Duplicate question.`
+
                     );
 
                 }
@@ -454,26 +777,53 @@ function importQuestions() {
 
             }
 
-            else if (label === "A") options[0] = value;
 
-            else if (label === "B") options[1] = value;
+            else if (label === "A") {
 
-            else if (label === "C") options[2] = value;
+                options[0] = value;
 
-            else if (label === "D") options[3] = value;
+            }
+
+            else if (label === "B") {
+
+                options[1] = value;
+
+            }
+
+            else if (label === "C") {
+
+                options[2] = value;
+
+            }
+
+            else if (label === "D") {
+
+                options[3] = value;
+
+            }
+
 
             else if (label === "ANSWER") {
 
-                const letter = value.toUpperCase();
+                const letter =
+                    value.toUpperCase();
 
-                if (["A", "B", "C", "D"].includes(letter)) {
+                if (
+                    ["A", "B", "C", "D"]
+                    .includes(letter)
+                ) {
 
-                    answer = letter.charCodeAt(0) - 65;
+                    answer =
+                        letter.charCodeAt(0) - 65;
 
-                } else {
+                }
+
+                else {
 
                     errors.push(
+
                         `Question ${index + 1}: Answer must be A, B, C or D.`
+
                     );
 
                 }
@@ -483,26 +833,42 @@ function importQuestions() {
         });
 
 
+        // VALIDATE IMPORTED QUESTION
+
         if (question === "") {
 
             errors.push(
+
                 `Question ${index + 1}: Missing question.`
+
             );
 
         }
 
-        if (options.length !== 4 || options.some(option => !option)) {
+
+        if (
+            options.length !== 4 ||
+            ![0, 1, 2, 3].every(
+                i => typeof options[i] === "string" &&
+                     options[i].trim() !== ""
+            )
+        ) {
 
             errors.push(
+
                 `Question ${index + 1}: Four options are required.`
+
             );
 
         }
+
 
         if (answer === null) {
 
             errors.push(
+
                 `Question ${index + 1}: Correct answer is missing.`
+
             );
 
         }
@@ -510,8 +876,10 @@ function importQuestions() {
 
         if (
             question !== "" &&
-            options.length === 4 &&
-            options.every(option => option) &&
+            [0, 1, 2, 3].every(
+                i => typeof options[i] === "string" &&
+                     options[i].trim() !== ""
+            ) &&
             answer !== null
         ) {
 
@@ -530,35 +898,35 @@ function importQuestions() {
     });
 
 
+    // DISPLAY IMPORT ERRORS
+
     if (errors.length > 0) {
 
         status.textContent =
-            "Import failed:\n" + errors.join("\n");
+
+            "Import failed:\n" +
+
+            errors.join("\n");
 
         return;
 
     }
 
 
-    questions = randomizeQuestions(importedQuestions);
+    // START IMPORTED QUIZ
 
-    currentQuestion = 0;
+    startQuiz(
 
-    userAnswers = new Array(questions.length).fill(null);
+        importedQuestions,
 
-    document.getElementById("result-container")
-        .classList.add("hidden");
+        "Manually Imported Test"
 
-    document.getElementById("quiz-container")
-        .classList.remove("hidden");
+    );
 
-    document.getElementById("test-title").textContent =
-        "Manually Imported Test";
-
-    showQuestion();
 
     status.textContent =
-        `Successfully imported and randomized ${questions.length} questions!`;
+
+        `Successfully imported and randomized ${importedQuestions.length} questions!`;
 
 }
 
@@ -568,6 +936,7 @@ function importQuestions() {
 // ======================================
 
 document.getElementById("import-button")
+
     .addEventListener("click", importQuestions);
 
 
@@ -577,32 +946,75 @@ document.getElementById("import-button")
 
 function showQuestion() {
 
-    const questionData = questions[currentQuestion];
+    if (
+        questions.length === 0 ||
+        !questions[currentQuestion]
+    ) {
 
-    document.getElementById("question-number").textContent =
-        `Question ${currentQuestion + 1} of ${questions.length}`;
+        return;
 
-    document.getElementById("question").textContent =
-        questionData.question;
+    }
 
-    const optionsContainer = document.getElementById("options");
+
+    const questionData =
+        questions[currentQuestion];
+
+
+    // UPDATE QUESTION NUMBER
+
+    document.getElementById("question-number")
+
+        .textContent =
+
+            `Question ${currentQuestion + 1} of ${questions.length}`;
+
+
+    // UPDATE QUESTION TEXT
+
+    document.getElementById("question")
+
+        .textContent =
+
+            questionData.question;
+
+
+    const optionsContainer =
+
+        document.getElementById("options");
+
 
     optionsContainer.innerHTML = "";
 
+
+    // CREATE ANSWER OPTIONS
+
     questionData.options.forEach(function(option, index) {
 
-        const button = document.createElement("button");
+        const button =
+            document.createElement("button");
 
         button.className = "option";
 
+
         button.textContent =
-            String.fromCharCode(65 + index) + ". " + option;
+
+            String.fromCharCode(65 + index) +
+
+            ". " +
+
+            option;
+
+
+        // HIGHLIGHT SELECTED ANSWER
 
         if (userAnswers[currentQuestion] === index) {
 
             button.classList.add("selected");
 
         }
+
+
+        // SAVE SELECTED ANSWER
 
         button.addEventListener("click", function() {
 
@@ -612,15 +1024,21 @@ function showQuestion() {
 
         });
 
+
         optionsContainer.appendChild(button);
 
     });
 
 
+    // UPDATE NAVIGATION BUTTONS
+
     document.getElementById("previous").disabled =
+
         currentQuestion === 0;
 
+
     document.getElementById("next").disabled =
+
         currentQuestion === questions.length - 1;
 
 }
@@ -630,251 +1048,295 @@ function showQuestion() {
 // NEXT BUTTON
 // ======================================
 
-document.getElementById("next").addEventListener("click", function() {
+document.getElementById("next")
 
-    if (currentQuestion < questions.length - 1) {
+    .addEventListener("click", function() {
 
-        currentQuestion++;
+        if (
+            currentQuestion <
+            questions.length - 1
+        ) {
 
-        showQuestion();
+            currentQuestion++;
 
-    }
-
-});
-
-
-// ======================================
-// PREVIOUS BUTTON
-// ======================================
-
-document.getElementById("previous").addEventListener("click", function() {
-
-    if (currentQuestion > 0) {
-
-        currentQuestion--;
-
-        showQuestion();
-
-    }
-
-});
-
-
-// ======================================
-// SKIP BUTTON
-// ======================================
-
-document.getElementById("skip").addEventListener("click", function() {
-
-    if (currentQuestion < questions.length - 1) {
-
-        currentQuestion++;
-
-        showQuestion();
-
-    }
-
-});
-
-
-// ======================================
-// SUBMIT TEST AND SHOW RESULTS
-// ======================================
-
-document.getElementById("submit").addEventListener("click", function() {
-
-    const confirmSubmit = confirm(
-        "Are you sure you want to submit the test?"
-    );
-
-    if (!confirmSubmit) return;
-
-    let correct = 0;
-
-    let incorrect = 0;
-
-    let unanswered = 0;
-
-    const reviewContainer = document.getElementById("answer-review");
-
-    reviewContainer.innerHTML = "";
-
-
-    questions.forEach(function(question, index) {
-
-        const selected = userAnswers[index];
-
-        if (selected === null) {
-
-            unanswered++;
-
-        }
-
-        else if (selected === question.answer) {
-
-            correct++;
-
-        }
-
-        else {
-
-            incorrect++;
-
-            const reviewItem = document.createElement("div");
-
-            reviewItem.className = "review-item";
-
-            const questionTitle = document.createElement("h3");
-
-            questionTitle.textContent =
-                `Question ${index + 1}: ${question.question}`;
-
-            const yourAnswer = document.createElement("p");
-
-            yourAnswer.className = "wrong-answer";
-
-            yourAnswer.textContent =
-                `Your answer: ${String.fromCharCode(65 + selected)}. ${question.options[selected]}`;
-
-            const correctAnswer = document.createElement("p");
-
-            correctAnswer.className = "right-answer";
-
-            correctAnswer.textContent =
-                `Correct answer: ${String.fromCharCode(65 + question.answer)}. ${question.options[question.answer]}`;
-
-            reviewItem.appendChild(questionTitle);
-
-            reviewItem.appendChild(yourAnswer);
-
-            reviewItem.appendChild(correctAnswer);
-
-            reviewContainer.appendChild(reviewItem);
+            showQuestion();
 
         }
 
     });
 
 
-    document.getElementById("quiz-container")
-        .classList.add("hidden");
+// ======================================
+// PREVIOUS BUTTON
+// ======================================
 
-    document.getElementById("result-container")
-        .classList.remove("hidden");
+document.getElementById("previous")
 
-    document.getElementById("final-score").textContent =
-        `${correct} / ${questions.length}`;
+    .addEventListener("click", function() {
 
-    document.getElementById("correct-count").textContent =
-        `Correct answers: ${correct}`;
+        if (currentQuestion > 0) {
 
-    document.getElementById("incorrect-count").textContent =
-        `Incorrect answers: ${incorrect}`;
+            currentQuestion--;
 
-    document.getElementById("unanswered-count").textContent =
-        `Unanswered questions: ${unanswered}`;
+            showQuestion();
 
-    document.getElementById("review-heading").textContent =
-        incorrect > 0
-            ? "Review Incorrect Answers"
-            : "No Incorrect Answers!";
+        }
 
-    if (incorrect === 0) {
+    });
 
-        reviewContainer.textContent =
-            "Excellent! You answered every attempted question correctly.";
 
-    }
+// ======================================
+// SKIP BUTTON
+// ======================================
 
-});
+document.getElementById("skip")
+
+    .addEventListener("click", function() {
+
+        if (
+            currentQuestion <
+            questions.length - 1
+        ) {
+
+            currentQuestion++;
+
+            showQuestion();
+
+        }
+
+    });
+
+
+// ======================================
+// SUBMIT TEST AND SHOW RESULTS
+// ======================================
+
+document.getElementById("submit")
+
+    .addEventListener("click", function() {
+
+
+        const confirmSubmit = confirm(
+
+            "Are you sure you want to submit the test?"
+
+        );
+
+
+        if (!confirmSubmit) return;
+
+
+        let correct = 0;
+
+        let incorrect = 0;
+
+        let unanswered = 0;
+
+
+        const reviewContainer =
+
+            document.getElementById("answer-review");
+
+
+        reviewContainer.innerHTML = "";
+
+
+        // CHECK ALL ANSWERS
+
+        questions.forEach(function(question, index) {
+
+            const selected =
+                userAnswers[index];
+
+
+            // UNANSWERED
+
+            if (selected === null) {
+
+                unanswered++;
+
+            }
+
+
+            // CORRECT
+
+            else if (selected === question.answer) {
+
+                correct++;
+
+            }
+
+
+            // INCORRECT
+
+            else {
+
+                incorrect++;
+
+
+                const reviewItem =
+                    document.createElement("div");
+
+                reviewItem.className =
+                    "review-item";
+
+
+                const questionTitle =
+                    document.createElement("h3");
+
+                questionTitle.textContent =
+
+                    `Question ${index + 1}: ${question.question}`;
+
+
+                const yourAnswer =
+                    document.createElement("p");
+
+                yourAnswer.className =
+                    "wrong-answer";
+
+                yourAnswer.textContent =
+
+                    `Your answer: ${String.fromCharCode(65 + selected)}. ${question.options[selected]}`;
+
+
+                const correctAnswer =
+                    document.createElement("p");
+
+                correctAnswer.className =
+                    "right-answer";
+
+                correctAnswer.textContent =
+
+                    `Correct answer: ${String.fromCharCode(65 + question.answer)}. ${question.options[question.answer]}`;
+
+
+                reviewItem.appendChild(questionTitle);
+
+                reviewItem.appendChild(yourAnswer);
+
+                reviewItem.appendChild(correctAnswer);
+
+                reviewContainer.appendChild(reviewItem);
+
+            }
+
+        });
+
+
+        // HIDE QUIZ
+
+        document.getElementById("quiz-container")
+
+            .hidden = true;
+
+
+        // SHOW RESULTS
+
+        document.getElementById("result-container")
+
+            .hidden = false;
+
+
+        // DISPLAY FINAL SCORE
+
+        document.getElementById("final-score")
+
+            .textContent =
+
+                `${correct} / ${questions.length}`;
+
+
+        document.getElementById("correct-count")
+
+            .textContent =
+
+                `Correct answers: ${correct}`;
+
+
+        document.getElementById("incorrect-count")
+
+            .textContent =
+
+                `Incorrect answers: ${incorrect}`;
+
+
+        document.getElementById("unanswered-count")
+
+            .textContent =
+
+                `Unanswered questions: ${unanswered}`;
+
+
+        // UPDATE REVIEW HEADING
+
+        document.getElementById("review-heading")
+
+            .textContent =
+
+                incorrect > 0
+
+                    ? "Review Incorrect Answers"
+
+                    : "No Incorrect Answers!";
+
+
+        if (incorrect === 0) {
+
+            reviewContainer.textContent =
+
+                "You have no incorrect answers.";
+
+        }
+
+    });
 
 
 // ======================================
 // RESTART TEST
 // ======================================
 
-document.getElementById("restart").addEventListener("click", function() {
+document.getElementById("restart")
 
-    currentQuestion = 0;
-
-    userAnswers = new Array(questions.length).fill(null);
-
-    questions = shuffleArray(questions);
-
-    showQuestion();
-
-});
+    .addEventListener("click", function() {
 
 
-// ======================================
-// LOAD QUESTIONS FROM JSON
-// ======================================
+        // RANDOMIZE AGAIN
 
-async function loadQuestionBank() {
+        questions = randomizeQuestions(questions);
 
-    const status = document.getElementById("generation-status");
 
-    try {
-
-        status.textContent = "Loading questions...";
-
-        const response = await fetch("./questions.json");
-
-        if (!response.ok) {
-
-            throw new Error("Could not load questions.json");
-
-        }
-
-        const data = await response.json();
-
-        if (
-            !Array.isArray(data) ||
-            data.length === 0 ||
-            !data.every(q =>
-                typeof q.question === "string" &&
-                Array.isArray(q.options) &&
-                q.options.length === 4 &&
-                Number.isInteger(q.answer) &&
-                q.answer >= 0 &&
-                q.answer <= 3
-            )
-        ) {
-
-            throw new Error("Invalid question bank format");
-
-        }
-
-        questions = randomizeQuestions(data);
+        // RESET ANSWERS
 
         currentQuestion = 0;
 
-        userAnswers = new Array(questions.length).fill(null);
+        userAnswers =
+            new Array(questions.length).fill(null);
 
-        document.getElementById("test-title").textContent =
-            "MCQ Test";
+
+        // HIDE RESULTS
+
+        document.getElementById("result-container")
+
+            .hidden = true;
+
+
+        // SHOW QUIZ
+
+        document.getElementById("quiz-container")
+
+            .hidden = false;
+
+
+        // DISPLAY FIRST QUESTION
 
         showQuestion();
 
-        status.textContent =
-            `Successfully loaded ${questions.length} randomized questions!`;
-
-    }
-
-    catch (error) {
-
-        console.error(error);
-
-        status.textContent =
-            "Unable to load questions. Please refresh the page.";
-
-    }
-
-}
+    });
 
 
 // ======================================
-// START APPLICATION
+// START APPLICATION AUTOMATICALLY
 // ======================================
 
-loadQuestionBank();
+loadQuestionBanks();
