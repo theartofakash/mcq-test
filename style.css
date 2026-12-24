@@ -79,6 +79,28 @@ textarea:focus {
 
 
 /* ======================================
+   TOPIC SELECTOR
+====================================== */
+
+#bank-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+    font-size: 15px;
+    background: white;
+    color: #222;
+    cursor: pointer;
+}
+
+#bank-select:focus {
+    outline: none;
+    border-color: #2878d0;
+}
+
+
+/* ======================================
    BUTTONS
 ====================================== */
 
@@ -98,7 +120,8 @@ button:disabled {
 #import-button,
 #submit,
 #restart,
-#generate-button {
+#generate-button,
+#start-bank-test {
     background: #222;
     color: white;
     border: none;
@@ -108,8 +131,18 @@ button:disabled {
 #import-button:hover,
 #submit:hover,
 #restart:hover,
-#generate-button:hover {
+#generate-button:hover,
+#start-bank-test:hover {
     background: #444;
+}
+
+#generate-button,
+#start-bank-test {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: bold;
 }
 
 
@@ -121,17 +154,12 @@ button:disabled {
     min-height: 120px;
 }
 
-#generate-button {
-    display: block;
-    width: 100%;
-    padding: 15px;
-    font-size: 16px;
-    font-weight: bold;
-}
-
-#generation-status {
+#generation-status,
+#bank-status,
+#import-status {
     font-weight: bold;
     margin-bottom: 0;
+    white-space: pre-line;
 }
 
 
@@ -163,17 +191,7 @@ button:disabled {
 
 .difficulty-options input {
     cursor: pointer;
-}
-
-
-/* ======================================
-   IMPORT STATUS
-====================================== */
-
-#import-status {
-    font-weight: bold;
-    margin-bottom: 0;
-    white-space: pre-line;
+    accent-color: #2878d0;
 }
 
 
@@ -234,6 +252,10 @@ button:disabled {
 .navigation button {
     background: #eee;
     border: 1px solid #ccc;
+}
+
+.navigation button:hover:not(:disabled) {
+    background: #ddd;
 }
 
 
@@ -298,8 +320,9 @@ button:disabled {
    HIDDEN ELEMENTS
 ====================================== */
 
-.hidden {
-    display: none;
+.hidden,
+[hidden] {
+    display: none !important;
 }
 
 
