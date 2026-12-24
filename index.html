@@ -1,10 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>MCQ Test Generator</title>
 
@@ -13,236 +13,226 @@
 
 <body>
 
-    <div class="app-container">
+<div class="app-container">
 
-        <h1>MCQ Test Generator</h1>
+    <h1>MCQ Test Generator</h1>
 
-        <p class="subtitle">
-            Create and attempt your own examinations
+    <p class="subtitle">
+        Create and attempt your own examinations
+    </p>
+
+
+    <!-- AI QUESTION GENERATOR -->
+
+    <section class="import-container">
+
+        <h2>AI Question Generator</h2>
+
+        <p>
+            Enter a topic and generate 20 MCQs automatically.
         </p>
 
+        <textarea
+            id="topic-input"
+            placeholder="Enter your topic or prompt here..."
+        ></textarea>
 
-        <!-- AI QUESTION GENERATOR -->
+        <h3>Select Difficulty</h3>
 
-        <section class="import-container">
+        <div class="difficulty-options">
 
-            <h2>AI Question Generator</h2>
+            <label>
+                <input type="radio"
+                       name="difficulty"
+                       value="Medium"
+                       checked>
+                Medium
+            </label>
 
-            <p>
-                Enter a topic and generate 50 MCQs automatically.
-            </p>
+            <label>
+                <input type="radio"
+                       name="difficulty"
+                       value="Hard">
+                Hard
+            </label>
 
-            <textarea
-                id="topic-input"
-                placeholder="Enter your topic or prompt here..."
-            ></textarea>
+            <label>
+                <input type="radio"
+                       name="difficulty"
+                       value="Super Hard">
+                Super Hard
+            </label>
 
-            <h3>Select Difficulty</h3>
+        </div>
 
-            <div class="difficulty-options">
+        <button id="generate-button">
+            Generate 20 MCQs
+        </button>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Medium"
-                        checked
-                    >
-                    Medium
-                </label>
+        <p id="generation-status" role="status"></p>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Hard"
-                    >
-                    Hard
-                </label>
-
-                <label>
-                    <input
-                        type="radio"
-                        name="difficulty"
-                        value="Super Hard"
-                    >
-                    Super Hard
-                </label>
-
-            </div>
-
-            <button id="generate-button">
-                Generate 50 MCQs
-            </button>
-
-            <p id="generation-status" role="status"></p>
-
-        </section>
+    </section>
 
 
-        <!-- QUESTION BANK SELECTION -->
+    <!-- QUESTION BANK -->
 
-        <section class="import-container">
+    <section class="import-container">
 
-            <h2>Question Bank</h2>
+        <h2>Question Bank</h2>
 
-            <p>
-                Select a topic and difficulty to begin your test.
-            </p>
+        <p>
+            Select a topic and difficulty to begin your test.
+        </p>
 
-            <h3>Select Topic</h3>
+        <h3>Select Topic</h3>
 
-            <select id="bank-select">
+        <select id="bank-select">
 
-                <option value="renaissance">
-                    Renaissance
-                </option>
+            <option value="all">
+                All Topics
+            </option>
 
-            </select>
+            <option value="questions">
+                Basic Questions
+            </option>
 
-            <h3>Select Difficulty</h3>
+            <option value="renaissance">
+                Renaissance
+            </option>
 
-            <div class="difficulty-options">
+        </select>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="bank-difficulty"
-                        value="easy"
-                        checked
-                    >
-                    Easy
-                </label>
+        <h3 id="bank-difficulty-heading" hidden>
+            Select Difficulty
+        </h3>
 
-                <label>
-                    <input
-                        type="radio"
-                        name="bank-difficulty"
-                        value="hard"
-                    >
-                    Hard
-                </label>
+        <div class="difficulty-options"
+             id="bank-difficulty-options"
+             hidden>
 
-            </div>
+            <label>
+                <input type="radio"
+                       name="bank-difficulty"
+                       value="easy"
+                       checked>
+                Easy
+            </label>
 
-            <button id="start-bank-test">
-                Start Test
-            </button>
+            <label>
+                <input type="radio"
+                       name="bank-difficulty"
+                       value="hard">
+                Hard
+            </label>
 
-            <p id="bank-status" role="status"></p>
+        </div>
 
-        </section>
+        <button id="start-bank-test">
+            Start Test
+        </button>
+
+        <p id="bank-status" role="status"></p>
+
+    </section>
 
 
-        <!-- MANUAL QUESTION IMPORTER -->
+    <!-- MANUAL QUESTION IMPORTER -->
 
-        <section class="import-container">
+    <section class="import-container">
 
-            <h2>Manual Question Importer</h2>
+        <h2>Manual Question Importer</h2>
 
-            <p>
-                Paste your questions in the format shown below.
-            </p>
+        <p>
+            Paste your questions in the format shown below.
+        </p>
 
-            <textarea
-                id="question-input"
-                placeholder="Q: Who painted Guernica?
+        <textarea
+            id="question-input"
+            placeholder="Q: Who painted Guernica?
 A: Salvador Dalí
 B: Pablo Picasso
 C: Henri Matisse
 D: Georges Braque
 Answer: B"
-            ></textarea>
+        ></textarea>
 
-            <button id="import-button">
-                Import Questions
+        <button id="import-button">
+            Import Questions
+        </button>
+
+        <p id="import-status" role="status"></p>
+
+    </section>
+
+
+    <!-- QUIZ SECTION -->
+
+    <section class="quiz-container"
+             id="quiz-container"
+             hidden>
+
+        <h2 id="test-title">MCQ Test</h2>
+
+        <p id="question-number"></p>
+
+        <h3 id="question"></h3>
+
+        <div id="options"></div>
+
+        <div class="navigation">
+
+            <button id="previous">
+                Previous
             </button>
 
-            <p id="import-status" role="status"></p>
-
-        </section>
-
-
-        <!-- QUIZ SECTION -->
-
-        <section class="quiz-container" id="quiz-container">
-
-            <h2 id="test-title">MCQ Test</h2>
-
-            <p id="question-number"></p>
-
-            <h3 id="question"></h3>
-
-            <div id="options"></div>
-
-
-            <!-- NAVIGATION -->
-
-            <div class="navigation">
-
-                <button id="previous">
-                    Previous
-                </button>
-
-                <button id="skip">
-                    Skip
-                </button>
-
-                <button id="next">
-                    Next
-                </button>
-
-            </div>
-
-
-            <button id="submit">
-                Submit Test
+            <button id="skip">
+                Skip
             </button>
 
-        </section>
-
-
-        <!-- RESULTS SECTION -->
-
-        <section id="result-container" class="hidden">
-
-            <h2>Test Completed!</h2>
-
-            <h1 id="final-score"></h1>
-
-            <p id="correct-count"></p>
-
-            <p id="incorrect-count"></p>
-
-            <p id="unanswered-count"></p>
-
-            <hr>
-
-
-            <!-- WRONG ANSWER REVIEW -->
-
-            <h2 id="review-heading">
-                Review Incorrect Answers
-            </h2>
-
-            <div id="answer-review"></div>
-
-
-            <!-- RESTART -->
-
-            <button id="restart">
-                Restart Test
+            <button id="next">
+                Next
             </button>
 
-        </section>
+        </div>
 
-    </div>
+        <button id="submit">
+            Submit Test
+        </button>
+
+    </section>
 
 
-    <!-- JAVASCRIPT -->
+    <!-- RESULTS SECTION -->
 
-    <script src="script.js"></script>
+    <section id="result-container" hidden>
+
+        <h2>Test Completed!</h2>
+
+        <h1 id="final-score"></h1>
+
+        <p id="correct-count"></p>
+
+        <p id="incorrect-count"></p>
+
+        <p id="unanswered-count"></p>
+
+        <hr>
+
+        <h2 id="review-heading">
+            Review Incorrect Answers
+        </h2>
+
+        <div id="answer-review"></div>
+
+        <button id="restart">
+            Restart Test
+        </button>
+
+    </section>
+
+</div>
+
+<script src="script.js"></script>
 
 </body>
-
 </html>
